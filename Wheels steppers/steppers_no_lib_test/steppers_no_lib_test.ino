@@ -5,7 +5,7 @@ const int stepsPerRevolution = 200;
 
 void setup()
 {
-	// Declare pins as Outputs
+	// Declare pins as Output
 	pinMode(stepPin, OUTPUT);
 	pinMode(dirPin, OUTPUT);
 }
@@ -13,7 +13,7 @@ void setup()
 void loop()
 {
 	// Set motor direction clockwise
-	digitalWrite(dirPin, HIGH);
+  digitalWrite(dirPin, HIGH);
 
 	// Spin motor slowly
 	for(int x = 0; x < stepsPerRevolution; x++)
@@ -37,5 +37,5 @@ void loop()
 		delayMicroseconds(2000);
 	}
   
-	delay(3000); // Wait a second
+	delay(3000); // Wait 3 seconds
 }
