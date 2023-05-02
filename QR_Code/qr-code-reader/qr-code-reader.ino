@@ -11,9 +11,10 @@
 #endif
 #include "ESPAsyncWebServer.h"
 
-#include "JsonDecoder"
+#include <ArduinoJson.h>
 
 
+StaticJsonDocument<200> doc;
 
 ESP32QRCodeReader reader(CAMERA_MODEL_AI_THINKER);
 
@@ -32,6 +33,37 @@ String scan2 = "No Scan";
 String scan3 = "No Scan";
 
 bool newQR = false;
+
+//annex functions
+
+bool decodeJson(const char json[]){
+ 
+
+  DeserializationError error = deserializeJson(doc, json);
+
+  if (error) {
+    Serial.print(F("deserializeJson() failed: "));
+    Serial.println(error.f_str());
+    return false;
+  }
+  return true;
+}
+
+int getStorageCabinet(){
+  return doc["StorageCabinet"];
+}
+
+int getFloor(){
+  return doc["Floor"];
+}
+const char* getType(){
+  return doc["Type"];
+}
+const char* getDescription(){
+  return doc["Description"];
+}
+
+
 
 
 // Initialize WiFi
@@ -183,6 +215,14 @@ void onQrCodeTask(void *pvParameters)
           events.send(String(scan1).c_str(),"scan1",millis());
           events.send(String(scan2).c_str(),"scan2",millis());
           events.send(String(scan3).c_str(),"scan3",millis());
+          const char* t_type = "miss";
+          bool asDecode = decodeJson(String(scan1).c_str());
+          if (asDecode) {
+            t_type = getType();
+          }
+
+          Serial.print(t_type);
+
         }
               
       }
@@ -240,29 +280,4 @@ void loop()
 }
 
 
-JsonObject& DecodeJson(char json[]){
- 
-  StaticJsonBuffer<200> jsonBuffer;
-  JsonObject& root = jsonBuffer.parseObject(json);
 
-  if(!root.success()) {
-    Serial.println("parseObject() failed");
-    return false;
-  }
-
-  return root
-}
-
-int getStorageCabinet(JsonObject& root){
-  return root["StorageCabinet"]
-}
-
-int getFloor(JsonObject& root){
-  return root["Floor"]
-}
-const char* getType(JsonObject& root){
-  return root["Type"]
-}
-const char* getDescription(JsonObject& root){
-  return root["Description"]
-}
