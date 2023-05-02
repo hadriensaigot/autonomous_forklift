@@ -1,0 +1,7 @@
+{ "Storage_Cabinet": "...", "Floor": "...", "Type": "...", "Description: "..."}
+
+
+Storage Canbinet : 	Int
+Floor :			Int
+Type :			String
+Description : 		String
