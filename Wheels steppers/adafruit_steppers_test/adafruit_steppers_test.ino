@@ -1,5 +1,4 @@
 // https://forum.arduino.cc/t/simple-stepper-program/268292
-
 #include <Adafruit_PWMServoDriver.h>
 
 #define STEPPERS_COUNT 5
@@ -9,8 +8,8 @@ const int directionPins[STEPPERS_COUNT] = {0, 2, 4, 6, 8};
 const int stepPins[STEPPERS_COUNT] = {1, 3, 5, 7, 9};
 
 unsigned long curMillis;
-unsigned long prevStepMillis = 0;
-const unsigned long millisBetweenSteps = 25; // milliseconds
+unsigned long prevStepMillis[STEPPERS_COUNT] = {0, 0, 0, 0, 0};
+const unsigned long millisBetweenSteps = 3; // milliseconds
 
 Adafruit_PWMServoDriver driver = Adafruit_PWMServoDriver();
 
@@ -29,6 +28,7 @@ void loop()
 	// Set motor direction clockwise
   for(int i = 0; i < STEPPERS_COUNT; i++) {
       setClockwise(i);
+      singleStep(i);
   }
 }
 
@@ -49,8 +49,8 @@ void stepLow(int stepperIndex) {
 }
 
 void singleStep(int stepperIndex) {
-    if (curMillis - prevStepMillis >= millisBetweenSteps) {
-        prevStepMillis = curMillis;
+    if (curMillis - prevStepMillis[stepperIndex] >= millisBetweenSteps) {
+        prevStepMillis[stepperIndex] = curMillis;
         stepHigh(stepperIndex);
         stepLow(stepperIndex);
     }
