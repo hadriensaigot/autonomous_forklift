@@ -31,12 +31,14 @@ AsyncEventSource events("/events");
 String scan1 = "No Scan";
 String scan2 = "No Scan";
 String scan3 = "No Scan";
+char scan[] = "No Scan";
 
 bool newQR = false;
 
+
 //annex functions
 
-bool decodeJson(const char json[]){
+bool decodeJson(char json[]){
  
 
   DeserializationError error = deserializeJson(doc, json);
@@ -66,7 +68,7 @@ const char* getDescription(){
 
 
 
-// Initialize WiFi
+// Initialize WiFi (STATIC IP) -- not used, don't work...
 void initWiFi() {
 
     WiFi.softAP("Lolo", password);
@@ -205,50 +207,68 @@ void onQrCodeTask(void *pvParameters)
   struct QRCodeData qrCodeData;
 
   while (true)
-  {
-    if (reader.receiveQrCode(&qrCodeData, 100))
-    {
-      Serial.println("Found QRCode");
-      if (qrCodeData.valid)
+  { if (newQR){
+      if (reader.receiveQrCode(&qrCodeData, 100))
       {
-        String qrCodePayload = (const char *)qrCodeData.payload;
-        Serial.print("Payload: ");
-        Serial.println(qrCodePayload);  
-
-        if (qrCodePayload != scan1)
+        Serial.println("Found QRCode");
+        if (qrCodeData.valid)
         {
-          scan3 = scan2;
-          scan2 = scan1;
-          scan1 = qrCodePayload;
+          newQR = false;
+          String qrCodePayload = (const char *)qrCodeData.payload;
+          Serial.print("Payload: ");
+          Serial.println(qrCodePayload);  
 
-          // Send Events to the Web Server with the Sensor Readings
-          events.send("ping",NULL,millis());
-          events.send(String(scan1).c_str(),"scan1",millis());
-          events.send(String(scan2).c_str(),"scan2",millis());
-          events.send(String(scan3).c_str(),"scan3",millis());
-          const char* t_type = "miss";
-          bool asDecode = decodeJson(String(scan1).c_str());
-          if (asDecode) {
-            t_type = getType();
+          if (qrCodePayload != scan1)
+          {
+            Serial.println("i'm in the if");
+            const char* t_type = "miss";
+            scan = qrCodePayload;
+
+            //MAKE OWN DECODE/ENCODE METHOD
+            bool asDecode = decodeJson(scan);
+            if (asDecode) {
+              t_type = getType();
+            }
+
+            Serial.print(t_type);
+
+            scan3 = scan2;
+            scan2 = scan1;
+            scan1 = qrCodePayload;
+
+
+            // Send Events to the Web Server with the Sensor Readings
+            events.send("ping",NULL,millis());
+            events.send(String(scan1).c_str(),"scan1",millis());
+            events.send(String(scan2).c_str(),"scan2",millis());
+            events.send(String(scan3).c_str(),"scan3",millis());
+
+
           }
-
-          Serial.print(t_type);
-
+                
         }
-              
+        else
+        {
+          Serial.print("Invalid: ");
+          Serial.println((const char *)qrCodeData.payload);
+        }
       }
-      else
-      {
-        Serial.print("Invalid: ");
-        Serial.println((const char *)qrCodeData.payload);
+      vTaskDelay(100 / portTICK_PERIOD_MS);
+    }
+    else{
+      while (Serial.available() == 0) {
+      }
+      int input = Serial.parseInt();
+      if(input==1){
+        newQR = true;
       }
     }
-    vTaskDelay(100 / portTICK_PERIOD_MS);
   }
 }
 
 void setup()
 {
+  newQR = true;
   Serial.begin(115200);
   Serial.println();
 
