@@ -94,6 +94,17 @@ void initWiFi() {
 }
 
 
+void initWiFi2(){
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(1000);
+    Serial.println("Connecting...");
+  }
+
+  Serial.println(WiFi.localIP());
+}
+
+
 String processor(const String& var){
   //getSensorReadings();
   //Serial.println(var);
@@ -244,7 +255,7 @@ void setup()
   //your other setup stuff...
   
   // Init WiFi
-  initWiFi();
+  initWiFi2();
   // Handle Web Server
   server.on("/", HTTP_GET, [](AsyncWebServerRequest *request){
     request->send_P(200, "text/html", index_html, processor);
