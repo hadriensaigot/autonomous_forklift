@@ -5,10 +5,10 @@
 
 #define STEPPERS_COUNT 5
 #define STEPS_PER_REVOLUTION 200
-#define FRONT_RIGHT_IDX 0
-#define FRONT_LEFT_IDX 2
-#define BACK_RIGHT_IDX 1
-#define BACK_LEFT_IDX 3
+#define FRONT_RIGHT_IDX 2
+#define FRONT_LEFT_IDX 3
+#define BACK_RIGHT_IDX 0
+#define BACK_LEFT_IDX 1
 
 ESP8266WebServer server(80);
 
@@ -55,6 +55,8 @@ void setup()
   // start server
   server.begin();
   Serial.println("HTTP server started");
+
+  turnForward();
 }
 
 // =============================================================
@@ -78,7 +80,7 @@ void goForward()
   unsigned long timeToStop = curMillis + 1000;
   while (curMillis < timeToStop)
   {
-    moveForward();
+    //moveForward();
   }
 
   server.send(200, "text/plain", "I'm going forward...");
@@ -90,7 +92,7 @@ void goBackward()
   unsigned long timeToStop = curMillis + 1000;
   while (curMillis < timeToStop)
   {
-    moveBackward();
+    //moveBackward();
   }
   server.send(200, "text/plain", "I'm going backward...");
 }
@@ -101,7 +103,7 @@ void goLeft()
   unsigned long timeToStop = curMillis + 1000;
   while (curMillis < timeToStop)
   {
-    moveSidewaysLeft();
+    //moveSidewaysLeft();
   }
   server.send(200, "text/plain", "I'm going left...");
 }
@@ -112,7 +114,7 @@ void goRight()
   unsigned long timeToStop = curMillis + 1000;
   while (curMillis < timeToStop)
   {
-    moveSidewaysRight();
+    //moveSidewaysRight();
   }
   server.send(200, "text/plain", "I'm going right...");
 }
@@ -121,48 +123,40 @@ void goRight()
 // =============================================================
 // ====================  STEPPER FUNCTIONS  ====================
 // =============================================================
-void moveForward()
+void turnForward()
 {
   setClockwise(FRONT_RIGHT_IDX);
   setClockwise(FRONT_LEFT_IDX);
   setClockwise(BACK_RIGHT_IDX);
   setClockwise(BACK_LEFT_IDX);
-  singleStep(FRONT_LEFT_IDX);
-  singleStep(FRONT_RIGHT_IDX);
-  singleStep(BACK_LEFT_IDX);
-  singleStep(BACK_RIGHT_IDX);
 }
 
-void moveBackward()
+void turnBackward()
 {
   setCounterClockwise(FRONT_RIGHT_IDX);
   setCounterClockwise(FRONT_LEFT_IDX);
   setCounterClockwise(BACK_RIGHT_IDX);
   setCounterClockwise(BACK_LEFT_IDX);
-  singleStep(FRONT_LEFT_IDX);
-  singleStep(FRONT_RIGHT_IDX);
-  singleStep(BACK_LEFT_IDX);
-  singleStep(BACK_RIGHT_IDX);
 }
 
-void moveSidewaysLeft()
+void turnLeft()
 {
   setCounterClockwise(FRONT_LEFT_IDX);
   setClockwise(BACK_LEFT_IDX);
   setClockwise(FRONT_RIGHT_IDX);
   setCounterClockwise(BACK_RIGHT_IDX);
-  singleStep(FRONT_LEFT_IDX);
-  singleStep(FRONT_RIGHT_IDX);
-  singleStep(BACK_LEFT_IDX);
-  singleStep(BACK_RIGHT_IDX);
 }
 
-void moveSidewaysRight()
+void turnRight()
 {
   setClockwise(FRONT_LEFT_IDX);
   setCounterClockwise(BACK_LEFT_IDX);
   setCounterClockwise(FRONT_RIGHT_IDX);
   setClockwise(BACK_RIGHT_IDX);
+}
+
+void move()
+{
   singleStep(FRONT_LEFT_IDX);
   singleStep(FRONT_RIGHT_IDX);
   singleStep(BACK_LEFT_IDX);
@@ -207,12 +201,5 @@ void loop()
 {
   curMillis = millis();
   // server.handleClient();
-  moveForward();
-
-  // // moveForward();
-  //  for(int i = 0; i < STEPPERS_COUNT; i++) {
-  //     setClockwise(i);
-  //     singleStep(i);
-  // }
+  move();
 }
-
