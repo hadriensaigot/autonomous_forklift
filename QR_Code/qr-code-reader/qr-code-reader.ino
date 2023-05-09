@@ -13,6 +13,8 @@
 
 #include <ArduinoJson.h>
 
+#include "shoco.h"
+
 
 StaticJsonDocument<200> doc;
 
@@ -66,6 +68,27 @@ const char* getDescription(){
 }
 
 
+//encode/compress function
+void encodeData(char buffer[], Int StorageCabinet, Int Floor, const char Type[], const char Description[]){
+  char typeBuffer[64];
+  char descriptionBuffer[64];
+  shoco_compress(typeBuffer, Type);
+  shoco_compress(descriptionBuffer, Description);
+  sprintf(buffer, ":%d:%d:%s:%s", StorageCabinet, Floor, typeBuffer, descriptionBuffer);
+  Serial.println(buffer);
+}
+
+void decodeData(char buffer[], Int StorageCabinet, Int Floor, const char Type[], const char Description[]){
+  char typeBuffer[64];
+  char descriptionBuffer[64];
+  int StorageCabinet;
+  int Floor;
+  char Type[64];
+  char Description[64];
+  sscanf(bufferIn, ":%d:%d:%s:%s", &StorageCabinet, &Floor, typeBuffer, descriptionBuffer);
+  shoco_decompress(typeBuffer, Type);
+  shoco_decompress(descriptionBuffer, Description);
+}
 
 
 // Initialize WiFi (STATIC IP) -- not used, don't work...
