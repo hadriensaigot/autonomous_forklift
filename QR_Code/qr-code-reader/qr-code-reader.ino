@@ -13,8 +13,6 @@
 
 #include <ArduinoJson.h>
 
-#include "shoco.h"
-
 
 StaticJsonDocument<200> doc;
 
@@ -68,7 +66,7 @@ const char* getDescription(){
 }
 
 
-void encodeData(int storageCabinet, int floor, const char* type){
+void encodeData(int storageCabinet, int floor, const char* type, char* BUFFER){
   sprintf(BUFFER, "%d %d %s", storageCabinet, floor, type);
 }
 
@@ -235,13 +233,14 @@ void onQrCodeTask(void *pvParameters)
 
           if (qrCodePayload != scan1)
           {
+          
             Serial.println("i'm in the if");
             const char* t_type = "miss";
 
             int storageCabinetAndFloor[2];
             char type[64];
             //char BUFFER[64];
-            decodeData(storageCabinetAndFloor, type, qrCodePayload);
+            decodeData(storageCabinetAndFloor, type, (char *)qrCodeData.payload);
             int storageCabinet = storageCabinetAndFloor[0];
             int floor = storageCabinetAndFloor[1];
 
