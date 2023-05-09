@@ -11,15 +11,14 @@ void encodeData(int storageCabinet, int floor, const char* type, const char* des
   char descriptionBuffer[64];
   shoco_compress(type, strlen(type), typeBuffer, 64);
   shoco_compress(description, strlen(description), descriptionBuffer, 64);
-  sprintf(BUFFER, ":%d:%d:%s:%s", storageCabinet, floor, typeBuffer, descriptionBuffer);
-  //Serial.println(BUFFER);
+  sprintf(BUFFER, "%d %d %s %s", storageCabinet, floor, typeBuffer, descriptionBuffer);
+
 }
 
 void decodeData(int storageCabinet, int floor, char* type, char* description){
-    char typeBuffer[64];
+    char typeBuffer[16];
     char descriptionBuffer[64];
-    sscanf(BUFFER, ":%d:%d:%s:%s", &storageCabinet, &floor, typeBuffer, descriptionBuffer);
-
+    sscanf(BUFFER, "%d %d %s %s", &storageCabinet, &floor, typeBuffer, descriptionBuffer);
     shoco_decompress(typeBuffer, 64, type, 64);
     shoco_decompress(descriptionBuffer, 64, description, 64);
 }
@@ -37,6 +36,9 @@ void decodeData(int storageCabinet, int floor, char* type, char* description){
     char type2[64];
     char description2[64];
     decodeData(storageCabinet2, floor2, type2, description2);
-    printf("%s\n", BUFFER);
+    printf("%d\n", storageCabinet2);
+    printf("%d\n", floor2);
+    printf("%s\n", type2);
+    printf("%s\n", description2);
    return 0;
 }
