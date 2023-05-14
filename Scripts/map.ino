@@ -24,7 +24,7 @@ void setup() {
         map[i][0].x = -distanceToBox ;   // x_pos for the first column
         map[i][0].y = yPos;                   // y_pos for the first column
 
-        map[i][1].x = distanceToBox / 2;   // x_pos for the second column
+        map[i][1].x = distanceToBox ;   // x_pos for the second column
         map[i][1].y = yPos;                  // y_pos for the second column
     }
 
