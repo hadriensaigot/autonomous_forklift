@@ -1,5 +1,5 @@
 const double BOX_WIDTH = 2.0;
-const double DRIVEWAY_WIDTH = 7 * BOX_WIDTH;
+const double DRIVEWAY_WIDTH = 7 ;
 const int nbBoxes = 10;
 
 struct Vector2D {
