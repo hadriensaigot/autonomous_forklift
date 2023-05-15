@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple forklift client</title>
+    <form>
+        IP:
+        <input id="ip-txt" type="text" name="ip" value="172.20.10.3">
+    </form>
+    <button id="forward" onClick="button_clicked(this.id)"> Forward </button>
+    <button id="backward" onClick="button_clicked(this.id)"> Backward </button>
+    <button id="left" onClick="button_clicked(this.id)"> Left </button>
+    <button id="right" onClick="button_clicked(this.id)"> Right </button>
+    <button id="up" onClick="button_clicked(this.id)"> Up </button>
+    <button id="down" onClick="button_clicked(this.id)"> Down </button>
+    <button id="stop" onClick="button_clicked(this.id)"> STOP </button>
+
+</head>
+<script>
+var ip = "172.20.10.3"
+var refreshIntervalId = null
+
+function button_clicked(id) {
+    var message = {};
+    message['forward'] = false
+    message['backward'] = false
+    message['left'] = false
+    message['right'] = false
+    message['up'] = false
+    message['down'] = false
+    message['stop'] = false
+    message[id] = true
+
+    const url = "http://" + ip + "/commands"
+    postData(url, message)
+}
+
+function isEmptyObject(obj) {
+    // Works best with new browsers
+    return obj != null && obj.constructor === Object && Object.keys(obj).length === 0
+}
+
+function postData(url = '', data = {}) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.send(JSON.stringify(data));
+    console.log("Done POST: " + data + " " + JSON.stringify(data));
+}
+
+</script>
+</html>
