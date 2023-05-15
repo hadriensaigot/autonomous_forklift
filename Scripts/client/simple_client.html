@@ -11,6 +11,8 @@
     <button id="backward" onClick="button_clicked(this.id)"> Backward </button>
     <button id="left" onClick="button_clicked(this.id)"> Left </button>
     <button id="right" onClick="button_clicked(this.id)"> Right </button>
+    <button id="up" onClick="button_clicked(this.id)"> Up </button>
+    <button id="down" onClick="button_clicked(this.id)"> Down </button>
     <button id="stop" onClick="button_clicked(this.id)"> STOP </button>
 
 </head>
@@ -24,6 +26,8 @@ function button_clicked(id) {
     message['backward'] = false
     message['left'] = false
     message['right'] = false
+    message['up'] = false
+    message['down'] = false
     message['stop'] = false
     message[id] = true
 

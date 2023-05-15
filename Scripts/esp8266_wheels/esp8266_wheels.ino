@@ -2,20 +2,37 @@
 #include <ESP8266WiFi.h>
 #include <ESP8266WebServer.h>
 #include <ArduinoJson.h>
+#include <AccelStepper.h>
+#include <ezButton.h>
+
+#define RAW_SPEED 50
+#define RAW_MAX_SPEED 100
+#define MICROSTEPS 16
+#define END_SWITCH_PIN 14 
+#define DEBOUNCE_TIME 50 // debounce time in milliseconds
 
 enum Direction {
   Front,
   Back,
   Left,
   Right,
+  Up,
+  Down,
   Stop
 };
 
 // Replace with your network credentials
 const char* ssid = "IPhone D";
 const char* password = "voldemorz";
+const int stepPin = 12;
+const int directionPin = 13;
+
+const int speed = RAW_SPEED * MICROSTEPS;
+const int maxSpeed = RAW_MAX_SPEED * MICROSTEPS;
 
 ESP8266WebServer server;
+AccelStepper verticalStepper = AccelStepper(AccelStepper::DRIVER, stepPin, directionPin);
+ezButton limitSwitch(END_SWITCH_PIN);  // create ezButton object that attaches to pin
 
 //Started SoftwareSerial at RX and GPIO02 pin of ESP8266/NodeMCU
 SoftwareSerial s(4,2);
@@ -41,10 +58,19 @@ void setup() {
   server.on("/commands", HTTP_POST, handleCommands);
 
   server.begin();
+
+  verticalStepper.setMaxSpeed(maxSpeed);
+  limitSwitch.setDebounceTime(DEBOUNCE_TIME);
 }
 
 void loop() {
+  limitSwitch.loop(); // MUST call the loop() function first for the limit switch
+  if(limitSwitch.isReleased()) { // for some reason isReleased is called when button is pressed and isPressed when it is released...
+    Serial.println("Limit switch pressed, stop");
+    setVerticalDirection(Stop);
+  }
   server.handleClient();
+  verticalStepper.runSpeed();
 }
 
 void handleCommands() {
@@ -61,6 +87,8 @@ void handleCommands() {
   bool backward = doc["backward"].as<bool>();
   bool left = doc["left"].as<bool>();
   bool right = doc["right"].as<bool>();
+  bool up = doc["up"].as<bool>();
+  bool down = doc["down"].as<bool>();
   bool stop = doc["stop"].as<bool>();
 
   if(forward) 
@@ -79,22 +107,51 @@ void handleCommands() {
   {
     sendDirectionToArduino(Right);
   }
+  else if (up)
+  {
+    setVerticalDirection(Up);
+  }
+  else if (down)
+  {
+    setVerticalDirection(Down);
+  }
   else if (stop) 
   {
     sendDirectionToArduino(Stop);
+    setVerticalDirection(Stop);
   }
 
-  Serial.printf("Forward %d \n", forward);
-  Serial.printf("Backward %d \n", backward);
-  Serial.printf("Left %d \n", left);
-  Serial.printf("Right %d \n", right);
-  Serial.printf("Stop %d \n", stop);
+  Serial.printf("Received %d, %d, %d, %d, %d, %d, %d \n", forward, backward, left, right, up, down, stop);
 
   server.sendHeader("Access-Control-Allow-Origin", "*");
   server.send(200, "Hello man");
 }
 
-void sendDirectionToArduino(Direction dir) {
+void sendDirectionToArduino(Direction dir) 
+{
   Serial.printf("Writing %d", (int)dir);
+  if(dir != Stop)
+    setVerticalDirection(Stop);
   s.write((int)dir);
+}
+
+void setVerticalDirection(Direction dir) 
+{
+  int actual_speed = 0;
+  switch(dir) 
+  {
+    case Up:
+      Serial.printf("Going up");
+      sendDirectionToArduino(Stop);
+      actual_speed = speed;
+      break;
+    case Down:
+      Serial.printf("Going down");
+      sendDirectionToArduino(Stop);
+      actual_speed = -speed;
+      break;
+    default:
+      break;
+  }
+  verticalStepper.setSpeed(actual_speed);
 }
