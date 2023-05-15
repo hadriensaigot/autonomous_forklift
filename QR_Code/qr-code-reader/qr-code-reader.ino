@@ -147,7 +147,7 @@ const char index_html[] PROGMEM = R"rawliteral(
     html {font-family: Arial; display: inline-block; text-align: center;}
     p { font-size: 1.2rem;}
     body {  margin: 0;}
-    .topnav { overflow: hidden; background-image: linear-gradient(to bottom right, rgba(50, 127, 243, 0.5),rgba(176, 0, 216, 0.5), rgba(255, 2, 242, 0.6)); color: white; font-size: 1rem; }
+    .topnav { overflow: hidden; background-image: linear-gradient(to bottom right, rgba(50, 192, 243, 0.5),rgba(27, 55, 131, 0.5), rgba(2, 251, 255, 0.6)); color: white; font-size: 1rem; }
     .content { padding: 20px; }
     .card { background-color: white; box-shadow: 2px 2px 12px 1px rgba(140,140,140,.5); }
     .cards { max-width: 800px; margin: 0 auto; display: grid; grid-gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
@@ -156,28 +156,25 @@ const char index_html[] PROGMEM = R"rawliteral(
 </head>
 <body>
   <div class="topnav">
-    <h1>FabLab Demo Project</h1>
-    <h1>ESP32-CAM QR Code & AP WiFi demo</h1>
+    <h1>ForkLift Project</h1>
+    <h1>QR Code & Data Read</h1>
   </div>
   <div class="content">
     <div class="cards">
       <div class="card">
-        <p><i class="fas fa-camera-retro" style="color:#05f92a;"></i> <i class="fas fa-qrcode" style="color:#05f92a;"></i> Latest Scan</p><p><span class="reading"><span id="s1">%SCAN1%</span></p>
+        <p>Storage Cabinet</p><p><span class="reading"><span id="storageCabinet">###</span></p>
       </div>
       <div class="card">
-        <p><i class="fas fa-camera" style="color:#0105f1;"></i> <i class="fas fa-qrcode" style="color:#0105f1;"></i> Previous 1</p><p><span class="reading"><span id="s2">%SCAN2%</span></p>
+        <p>Floor</p><p><span class="reading"><span id="floor">###</span></p>
       </div>
       <div class="card">
-        <p><i class="fas fa-camera" style="color:#000000;"></i> <i class="fas fa-qrcode" style="color:#000000;"></i> Previous 2</p><p><span class="reading"><span id="s3">%SCAN3%</span></p>
+        <p>Type</p><p><span class="reading"><span id="type">###</span></p>
       </div>
     </div>
   </div>
   <br>
   <br>
   <br>
-  <b>Code Spliced together by FabLab technicaians from the following sources:</b>
-  <p style="font-size:10pt">Rui Santos, Web server-sent events. Complete project details can be found <a href="https://RandomNerdTutorials.com/esp32-web-server-sent-events-sse/">here</a></p>
-  <p style="font-size:10pt">Alvaro Viebrantz (alvarowolfx), ESP32 QR Code Reader project. Github project can be found <a href="https://github.com/alvarowolfx/ESP32QRCodeReader">here</a></p>
 <script>
 if (!!window.EventSource) {
  var source = new EventSource('/events');
@@ -195,19 +192,19 @@ if (!!window.EventSource) {
   console.log("message", e.data);
  }, false);
  
- source.addEventListener('scan1', function(e) {
-  console.log("scan1", e.data);
-  document.getElementById("s1").innerHTML = e.data;
+ source.addEventListener('storageCabinet', function(e) {
+  console.log("storageCabinet", e.data);
+  document.getElementById("storageCabinet").innerHTML = e.data;
  }, false);
  
- source.addEventListener('scan2', function(e) {
-  console.log("scan2", e.data);
-  document.getElementById("s2").innerHTML = e.data;
+ source.addEventListener('floor', function(e) {
+  console.log("floor", e.data);
+  document.getElementById("floor").innerHTML = e.data;
  }, false);
  
- source.addEventListener('scan3', function(e) {
-  console.log("scan3", e.data);
-  document.getElementById("s3").innerHTML = e.data;
+ source.addEventListener('type', function(e) {
+  console.log("type", e.data);
+  document.getElementById("type").innerHTML = e.data;
  }, false);
 }
 </script>
@@ -233,8 +230,6 @@ void onQrCodeTask(void *pvParameters)
 
           if (qrCodePayload != scan1)
           {
-          
-            Serial.println("i'm in the if");
             const char* t_type = "miss";
 
             int storageCabinetAndFloor[2];
@@ -255,17 +250,11 @@ void onQrCodeTask(void *pvParameters)
             Serial.print(storageCabinet);
             Serial.print(floor);
 
-
-            scan3 = scan2;
-            scan2 = scan1;
-            scan1 = qrCodePayload;
-
-
             // Send Events to the Web Server with the Sensor Readings
             events.send("ping",NULL,millis());
-            events.send(String(scan1).c_str(),"scan1",millis());
-            events.send(String(scan2).c_str(),"scan2",millis());
-            events.send(String(scan3).c_str(),"scan3",millis());
+            events.send(String(type).c_str(),"type",millis());
+            events.send(String(storageCabinet).c_str(),"storageCabinet",millis());
+            events.send(String(floor).c_str(),"floor",millis());
 
 
           }
