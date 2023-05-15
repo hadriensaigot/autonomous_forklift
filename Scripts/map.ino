@@ -16,7 +16,7 @@ void setup() {
     int distanceToBox =  (DRIVEWAY_WIDTH-1)* 2 * step + step
 
     // Declare the matrix array
-    Vector2D map[10][2];
+    Vector2D map[numRows][2];
 
     // Fill the matrix with values
     for (int i = 1 ; i <= numRows; i++) {
