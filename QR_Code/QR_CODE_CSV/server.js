@@ -16,12 +16,14 @@ app.get('/processQrCode', (req, res) => {
         const action = row.action; // Assuming the action to be taken is in the 'action' column
 
         // Send the response back to the ESP32
+        console.log(`Action detected : ${action}`);
         res.send(action);
         return;
       }
     })
     .on('end', () => {
       // If no matching ID is found in the CSV file, send an appropriate response
+      console.log(`ID not found`)
       res.send('ID not found');
     });
 });
@@ -31,3 +33,7 @@ const port = 3000; // Set the desired port number
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
 });
+
+
+//to run the server:
+//node server.js

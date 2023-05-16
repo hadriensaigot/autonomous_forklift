@@ -1,9 +1,13 @@
+#include <ESP32CameraPins.h>
+#include <ESP32QRCodeReader.h>
+
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <ESPAsyncWebServer.h>
 #include <esp_camera.h>
-#include <qrcode.h>
+#include "qrcode.h"
+#include <strings.h>
 
 // Wi-Fi credentials
 const char* ssid = "Lolo";
@@ -12,54 +16,86 @@ const char* password = "jesuispauvre";
 // Server configuration
 const char* serverAddress = "http://128.179.130.222:3000/processQrCode"; // Replace with your computer's IP address
 
+
+
 // Camera configuration
-const int cameraId = 0; // ID of the camera to be used (0 for the default camera)
+ESP32QRCodeReader reader(CAMERA_MODEL_AI_THINKER);
+String scan1 = "No Scan";
+String scan2 = "No Scan";
+String scan3 = "No Scan";
+char scan[] = "No Scan";
+bool newQR = false;
 
-// QR code scanning variables
-QRCode qrcode;
-bool qrCodeDetected = false;
-String qrCodeData;
+void initCamera(){
 
-// Initialize the camera
-void initCamera() {
-  camera_config_t config;
-  config.ledc_channel = LEDC_CHANNEL_0;
-  config.ledc_timer = LEDC_TIMER_0;
-  config.pin_d0 = 5;
-  config.pin_d1 = 18;
-  config.pin_d2 = 19;
-  config.pin_d3 = 21;
-  config.pin_d4 = 36;
-  config.pin_d5 = 39;
-  config.pin_d6 = 34;
-  config.pin_d7 = 35;
-  config.pin_xclk = 0;
-  config.pin_pclk = 22;
-  config.pin_vsync = 25;
-  config.pin_href = 23;
-  config.pin_sscb_sda = 26;
-  config.pin_sscb_scl = 27;
-  config.pin_pwdn = 32;
-  config.pin_reset = -1;
-  config.xclk_freq_hz = 20000000;
-  config.pixel_format = PIXFORMAT_JPEG;
+}
 
-  // Initialize the camera module
-  esp_err_t err = esp_camera_init(&config);
-  if (err != ESP_OK) {
-    Serial.printf("Camera initialization failed with error 0x%x", err);
-    while (1);
+// Task on what to do when a QR code is found
+void onQrCodeTask(void *pvParameters)
+{
+  struct QRCodeData qrCodeData;
+
+  while (true)
+  { if (newQR){
+      if (reader.receiveQrCode(&qrCodeData, 100))
+      {
+        Serial.println("Found QRCode");
+        if (qrCodeData.valid)
+        {
+          newQR = false;
+          String qrCodePayload = (const char *)qrCodeData.payload;
+          Serial.print("Payload: ");
+          Serial.println(qrCodePayload);  
+
+          if (qrCodePayload != scan1)
+          {
+            const char* t_type = "miss";
+
+            Serial.println("New QR Code");
+            Serial.println(qrCodePayload);
+
+            // Send the ID to the server
+            sendIdToServer(qrCodePayload);
+            scan3 = scan2;
+            scan2 = scan1;
+            scan1 = qrCodePayload;
+          }
+                
+        }
+        else
+        {
+          Serial.print("Invalid: ");
+          Serial.println((const char *)qrCodeData.payload);
+        }
+      }
+      vTaskDelay(100 / portTICK_PERIOD_MS);
+    }
+    else{
+      while (Serial.available() == 0) {
+      }
+      int input = Serial.parseInt();
+      if(input==1){
+        newQR = true;
+      }
+    }
   }
 }
 
-// Callback function for QR code detection
-void qrCodeCallback(uint8_t* buf, size_t len) {
-  qrCodeData = "";
-  for (size_t i = 0; i < len; i++) {
-    qrCodeData += (char)buf[i];
+
+// Process the string
+String processor(const String& var){
+  if(var == "scan1"){
+    return String(scan1);
   }
-  qrCodeDetected = true;
+  else if(var == "scan2"){
+    return String(scan2);
+  }
+  else if(var == "scan3"){
+    return String(scan3);
+  }
+  return String();
 }
+
 
 // Connect to Wi-Fi network
 void connectToWiFi() {
@@ -71,6 +107,7 @@ void connectToWiFi() {
   }
   Serial.println("\nConnected to Wi-Fi");
 }
+
 
 // Send ID number to the server via HTTP
 void sendIdToServer(String id) {
@@ -98,36 +135,24 @@ void setup() {
   connectToWiFi();
   initCamera();
 
-  camera_config_t* config = esp_camera_get_config();
-  config->sensor.reset_pin = 32;
-  config->sensor.sda_pin = 26;
-  config->sensor.scl_pin = 27;
-  config->sensor.size.width = 800;
-  config->sensor.size.height = 600;
-  config->sensor.pixformat = PIXFORMAT_GRAYSCALE;
-
-  esp_camera_set_config(0, config);
-
-  qrcode.setCallback(qrCodeCallback);
-
-  // Start the web server
   AsyncWebServer server(80);
   server.begin();
   Serial.println("Web server started");
+
+    reader.setup();
+
+  Serial.println("Setup QRCode Reader");
+
+  reader.beginOnCore(1);
+
+  Serial.println("Begin on Core 1");
+
+  xTaskCreate(onQrCodeTask, "onQrCode", 4 * 1024, NULL, 4, NULL);
+
 }
 
-void loop() {
-  if (qrCodeDetected) {
-    Serial.println("QR Code Detected: " + qrCodeData);
-    sendIdToServer(qrCodeData);
-    qrCodeDetected = false;
-  }
-
-  camera_fb_t* fb = esp_camera_fb_get();
-
-  if (fb) {
-    qrcode.scan(fb->buf, fb->len);
-    esp_camera_fb_return(fb);
-  }
+void loop()
+{
+  delay(100);
 }
 
