@@ -8,13 +8,16 @@
 #include <esp_camera.h>
 #include "qrcode.h"
 #include <strings.h>
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
 
 // Wi-Fi credentials
 const char* ssid = "Lolo";
 const char* password = "jesuispauvre";
 
 // Server configuration
-const char* serverAddress = "http://128.179.130.222:3000/processQrCode"; // Replace with your computer's IP address
+const char* serverAddress = "http://192.168.42.123:3000/processQrCode"; // Replace with your computer's IP address
+
 
 
 
@@ -24,7 +27,7 @@ String scan1 = "No Scan";
 String scan2 = "No Scan";
 String scan3 = "No Scan";
 char scan[] = "No Scan";
-bool newQR = false;
+bool newQR = true;
 
 void initCamera(){
 
@@ -34,6 +37,9 @@ void initCamera(){
 void onQrCodeTask(void *pvParameters)
 {
   struct QRCodeData qrCodeData;
+  Serial.print("onQRCodeData is called");
+  Serial.print("there is a new qr :");
+  Serial.print(newQR==1);
 
   while (true)
   { if (newQR){
@@ -55,7 +61,7 @@ void onQrCodeTask(void *pvParameters)
             Serial.println(qrCodePayload);
 
             // Send the ID to the server
-            sendIdToServer(qrCodePayload);
+            sendIdToServer((const char *)qrCodeData.payload);
             scan3 = scan2;
             scan2 = scan1;
             scan1 = qrCodePayload;
@@ -110,10 +116,17 @@ void connectToWiFi() {
 
 
 // Send ID number to the server via HTTP
-void sendIdToServer(String id) {
+void sendIdToServer(const char* id) {
   HTTPClient http;
   
-  String requestUrl = serverAddress + "?id=" + id;
+    char requestUrl[100]; // Assuming a fixed size for the request URL
+
+    strcpy(requestUrl, serverAddress);
+    strcat(requestUrl, "?id=");
+    strcat(requestUrl, id);
+
+    printf("Request URL: %s\n", requestUrl);
+
 
   http.begin(requestUrl);
   int httpResponseCode = http.GET();
@@ -130,6 +143,7 @@ void sendIdToServer(String id) {
 }
 
 void setup() {
+  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
   Serial.begin(115200);
 
   connectToWiFi();

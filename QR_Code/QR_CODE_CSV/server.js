@@ -2,6 +2,8 @@ const express = require('express');
 const app = express();
 const csv = require('csv-parser');
 const fs = require('fs');
+const serverAddress = '192.168.42.123'; // Set the server IP address or hostname here
+
 
 // Endpoint to handle the incoming ID number
 app.get('/processQrCode', (req, res) => {
@@ -30,7 +32,7 @@ app.get('/processQrCode', (req, res) => {
 
 // Start the server
 const port = 3000; // Set the desired port number
-app.listen(port, () => {
+app.listen(port, serverAddress, () => {
   console.log(`Server is running on port ${port}`);
 });
 
