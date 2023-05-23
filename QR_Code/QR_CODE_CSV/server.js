@@ -4,7 +4,7 @@ const csv = require('csv-parser');
 const fs = require('fs');
 var XMLHttpRequest = require('xhr2');
 const serverAddress = '192.168.42.122'; // Set the server IP address or hostname here
-var ip = "172.20.10.3"; // Set the ESP32 IP address or hostname here
+var ip = "192.168.42.53";
 
 
 // Endpoint to handle the incoming ID number
