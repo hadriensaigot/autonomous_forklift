@@ -16,7 +16,7 @@ const char* ssid = "Lolo";
 const char* password = "jesuispauvre";
 
 // Server configuration
-const char* serverAddress = "http://192.168.42.123:3000/processQrCode"; // Replace with your computer's IP address
+const char* serverAddress = "http://192.168.42.122:3000/processQrCode"; // Replace with your computer's IP address
 
 
 
