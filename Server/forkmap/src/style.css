@@ -1,0 +1,118 @@
+:root {
+  --mapGapWidth : 2px;
+  --mapBg : #fff;
+  --mapNoOfRows: 4;
+  --mapNoOfCol: 6;
+  --mapElemBgOdd: #ccc;
+  --mapElemBgEven: #dcdcdc;
+  --mapElemHover: #ffa500;
+  --mapElemAct: #ff6000;
+  --pointerColor: #ff0000;
+  --pointerLeft: 0px;
+  --pointerTop: 0px;
+  --pointerSel: #D2042D; /*Ruby*/
+  --pointerActive: #0080FE; /*Azure*/
+  --pointerShadow: #e3242b; /* #73C2FB Maya Blue, #e3242b Rose*/
+}
+
+body {
+  justify-content: center;
+  margin: 40px;
+  display: flex:
+  flex-direction: row;
+  justify-content: center;
+}
+
+p, ul, ol{
+  font-family: Helvetica, Arial;   text-align: center;
+}
+
+.title1{
+  width: 100%;
+}
+
+.map-parent {
+    width: 80%;
+    height: 60%;
+    margin: auto; /*Center element*/
+    display: grid;
+  /*set sizes of columns and rows*/
+    grid-template-columns: repeat(var(--mapNoOfCol), 1fr);
+    grid-template rows: repeat(var(--mapNoOfRows), 1fr); 
+  /*set column and row gaps*/
+    grid-gap: var(--mapGapWidth);
+  /*set color of gaps*/
+    background-color: var(--mapBg); 
+  /*let the content fill the whole cell*/
+    justify-content: stretch;
+}
+
+.map-cell {
+  z-index: 0;
+  cursor: pointer;
+  justify-content: center;
+  border-radius: 5px;
+  padding: 3em;
+}
+
+.map-cell:nth-child(even) {
+  background: var(--mapElemBgEven);
+}
+
+.map-cell:nth-child(odd) {
+  background: var(--mapElemBgOdd);
+}
+
+.map-cell:hover{
+  background: var(--mapElemHover);
+}
+
+.pulse {
+  position: absolute;
+  top: var(--pointerTop);
+  left: var(--pointerLeft);
+  z-index: 100;
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  animation: pulse 2s infinite;
+  box-shadow: 0 0 0 var(--pointerShadow);
+}
+.sel{
+  background: var(--pointerSel);
+}
+.act{
+  background: var(--pointerActive);
+}
+.none{
+  position: absolute;
+}
+
+@-webkit-keyframes pulse {
+  0% {
+    -webkit-box-shadow: 0 0 0 0 var(--pointerShadowl);
+  }
+  70% {
+      -webkit-box-shadow: 0 0 0 10px var(--pointerShadowl);
+  }
+  100% {
+      -webkit-box-shadow: 0 0 0 0 var(--pointerShadowl);
+  }
+}
+@keyframes pulse {
+  0% {
+    -moz-box-shadow: 0 0 0 0 var(--pointerShadow);
+    box-shadow: 0 0 0 0 var(--pointerShadowl);
+  }
+  70% {
+      -moz-box-shadow: 0 0 0 10px var(--pointerShadow);
+      box-shadow: 0 0 0 10px var(--pointerShadow);
+  }
+  100% {
+      -moz-box-shadow: 0 0 0 0 var(--pointerShadow);
+      box-shadow: 0 0 0 0 var(--pointerShadow);
+  }
+}
+
