@@ -4,11 +4,9 @@
  *   by Dejan, https://howtomechatronics.com
  */
 #include <AccelStepper.h>
-#include <WiFi.h>
-#include <SPI.h>
 
-#define RAW_SPEED 150 / 2
-#define RAW_MAX_SPEED 300 / 2
+#define RAW_SPEED 75
+#define RAW_MAX_SPEED 150
 #define MICROSTEPS 16
 const int speed = RAW_SPEED * MICROSTEPS;
 const int maxSpeed = RAW_MAX_SPEED * MICROSTEPS;
@@ -21,6 +19,7 @@ const int maxSpeed = RAW_MAX_SPEED * MICROSTEPS;
 #define ONE_UNIT_LENGTH 7500
 #define NINETY_DEGREE_STEP 3500
 
+const int enablePin = 8;
 const int stepPins[4] = {2, 3, 4, 12};
 const int directionPins[4] = {5, 6, 7, 13};
 AccelStepper wheels[4] = {
@@ -36,125 +35,21 @@ void setup()
   {
     wheels[i].setMaxSpeed(maxSpeed);
   }
-  delay(3000);
-  moveToPosition1AndReturn();
-  moveToPosition2AndReturn();
+
+  for (int i = 0; i < 4; i++)
+  
+  {
+    wheels[i].setSpeed(speed);
+  }
+
+  pinMode(enablePin, OUTPUT);
+  digitalWrite(enablePin, LOW);
 }
 
 void loop()
 {
-}
-
-void moveToPosition1AndReturn()
-{
-  goForward(ONE_UNIT_LENGTH * 0.3);
-  delay(1000);
-  turnCounterClockwise(NINETY_DEGREE_STEP);
-  delay(1000);
-  goForward(ONE_UNIT_LENGTH * 0.6);
-  delay(1000);
-  goBackward(ONE_UNIT_LENGTH * 0.6);
-  delay(1000);
-  turnClockwise(NINETY_DEGREE_STEP);
-  delay(1000);
-  goBackward(ONE_UNIT_LENGTH * 0.3);
-  delay(3000);
-}
-
-void moveToPosition2AndReturn()
-{
-  goForward(ONE_UNIT_LENGTH);
-  delay(1000);
-  turnCounterClockwise(NINETY_DEGREE_STEP);
-  delay(1000);
-  goForward(ONE_UNIT_LENGTH * 0.6);
-  delay(1000);
-  goBackward(ONE_UNIT_LENGTH * 0.6);
-  delay(1000);
-  turnClockwise(NINETY_DEGREE_STEP);
-  delay(1000);
-  goBackward(ONE_UNIT_LENGTH);
-  delay(3000);
-}
-
-void move(int step)
-{
-  unsigned long endTime = millis() + step;
-  while (millis() < endTime)
+  for (int i = 0; i < 4; i++)
   {
-    for (int i = 0; i < 4; i++)
-    {
-      wheels[i].runSpeed();
-    }
+    wheels[i].runSpeed();
   }
-}
-
-void goForward(int step)
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(-speed);
-  wheels[FRONT_LEFT_IDX].setSpeed(-speed);
-  wheels[BACK_RIGHT_IDX].setSpeed(-speed);
-  wheels[BACK_LEFT_IDX].setSpeed(-speed);
-  move(step);
-}
-
-void goBackward(int step)
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(speed);
-  wheels[FRONT_LEFT_IDX].setSpeed(speed);
-  wheels[BACK_RIGHT_IDX].setSpeed(speed);
-  wheels[BACK_LEFT_IDX].setSpeed(speed);
-  move(step);
-}
-
-void goLeft(int step)
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(-speed);
-  wheels[FRONT_LEFT_IDX].setSpeed(speed);
-  wheels[BACK_RIGHT_IDX].setSpeed(speed);
-  wheels[BACK_LEFT_IDX].setSpeed(-speed);
-  move(step);
-}
-
-void goRight(int step)
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(speed);
-  wheels[FRONT_LEFT_IDX].setSpeed(-speed);
-  wheels[BACK_RIGHT_IDX].setSpeed(-speed);
-  wheels[BACK_LEFT_IDX].setSpeed(speed);
-  move(step);
-}
-
-void turnClockwise(int step)
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(speed);
-  wheels[FRONT_LEFT_IDX].setSpeed(-speed);
-  wheels[BACK_RIGHT_IDX].setSpeed(speed);
-  wheels[BACK_LEFT_IDX].setSpeed(-speed);
-  move(step);
-}
-
-void turnCounterClockwise(int step)
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(-speed);
-  wheels[FRONT_LEFT_IDX].setSpeed(speed);
-  wheels[BACK_RIGHT_IDX].setSpeed(-speed);
-  wheels[BACK_LEFT_IDX].setSpeed(speed);
-  move(step);
-}
-
-void diagonalFrontLeft()
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(speed);
-  wheels[FRONT_LEFT_IDX].setSpeed(-speed);
-  wheels[BACK_RIGHT_IDX].setSpeed(-speed);
-  wheels[BACK_LEFT_IDX].setSpeed(speed);
-}
-
-void stop()
-{
-  wheels[FRONT_RIGHT_IDX].setSpeed(0);
-  wheels[FRONT_LEFT_IDX].setSpeed(0);
-  wheels[BACK_RIGHT_IDX].setSpeed(0);
-  wheels[BACK_LEFT_IDX].setSpeed(0);
 }
