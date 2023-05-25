@@ -1,5 +1,4 @@
 #include <ezButton.h>
-
 #include <AccelStepper.h>
 #include <MultiStepper.h>
 
@@ -17,14 +16,10 @@
 #include "soc/soc.h"
 #include "soc/rtc_cntl_reg.h"
 
-#include <driver/ledc.h>
 
-#define LED_BUILTIN 4
-
-// LED flash configuration
-const int ledChannel = 0;  // LEDC channel for LED flash
-const int ledResolution = 8;  // LEDC resolution (8-bit)
-const int ledFrequency = 5000;  // LEDC frequency in Hz
+// -------------------------------------------------------//
+// ------------- WIFI / SERVER CONFIG ------------------- //
+// -------------------------------------------------------//
 
 // Wi-Fi credentials
 const char* ssid = "Lolo";
@@ -39,31 +34,45 @@ AsyncWebServer server(serverPort);
 // Server configuration
 const char* serverAddress = "http://192.168.42.122:3000/processQrCode"; // Replace with your computer's IP address
 
+
+// -------------------------------------------------------//
+// ---------------- CAMERA CONFIG ----------------------- //
+// -------------------------------------------------------//
+
 // Camera configuration
 ESP32QRCodeReader reader(CAMERA_MODEL_AI_THINKER);
-String scan = "No Scan";
-bool newQR = true;
-bool send_success = false;
 
 
-// Initialize LED flash
+// -------------------------------------------------------//
+// ------------------ LED CONFIG ------------------------ //
+// -------------------------------------------------------//
+
+#define LED_BUILTIN 4
+
+// Initialize LED
 void initFlash() { 
   pinMode(LED_BUILTIN, OUTPUT);
 }
 
-// Turn on LED flash
+// Turn on LED
 void turnOnFlash() {
   digitalWrite(LED_BUILTIN, HIGH);  // Set LEDC duty cycle to maximum (255)
 }
 
-// Turn off LED flash
+// Turn off LED
 void turnOffFlash() {
   digitalWrite(LED_BUILTIN, LOW);  // Set LEDC duty cycle to 0 (off)
 }
 
 
+// -------------------------------------------------------//
+// ----------- SERVER SCAN REQUEST CONFIG --------------- //
+// -------------------------------------------------------//
+
 // Flag to indicate if a scan is in progress
 bool scanning = false;
+bool newQR = true;
+bool send_success = false;
 
 // Route handler for the POST request to start a scan
 void handleStartScan(AsyncWebServerRequest* request) {
@@ -72,10 +81,9 @@ void handleStartScan(AsyncWebServerRequest* request) {
     if (scanning) {
       request->send(200, "text/plain", "Scan already in progress");
       Serial.println("Scan already in progress");
-    } else {
+    } 
+    else {
       // Start the scan
-
-
       request->send(200, "text/plain", "Scan started");
       Serial.println("Scan started");
       scanning = true;
@@ -84,45 +92,58 @@ void handleStartScan(AsyncWebServerRequest* request) {
   }
 }
 
+
+// -------------------------------------------------------//
+// ----------- SCAN QR CODE CONFIG / HANDLE ------------- //
+// -------------------------------------------------------//
+
+String scan = "No Scan";
+
 // Task on what to do when a QR code is found
 void onQrCodeTask(void *pvParameters)
 {
   struct QRCodeData qrCodeData;
+  Serial.print("onQRCodeData is called");
+  Serial.print("there is a new qr :");
+  Serial.print(newQR==1);
   
   while (true)
   { 
-    //Serial.print("he's scanning: ");
-    //Serial.println(scanning);
-    //Serial.print(".");
+    delay(100);
+    Serial.print(".");
     if(scanning){
-      //turnOnFlash();
       if (newQR)
       {
         if (reader.receiveQrCode(&qrCodeData, 100))
         {
+          // ESP32 find QR Code
           Serial.println("Found QRCode");
+
+          // Check if QR code is valid 
           if (qrCodeData.valid)
           {
             newQR = false;
+
+            // String that is on the qr code
             String qrCodePayload = (const char *)qrCodeData.payload;
-            Serial.print("Payload: ");
+
+            Serial.print("scan : ");
             Serial.println(qrCodePayload);  
 
+            // Check if this is a new qr code
             if (qrCodePayload != scan)
             {
-              Serial.println("New QR Code");
-              Serial.println(qrCodePayload);
-              turnOffFlash();
+              Serial.println("this was a new QR Code");
 
-              // Send the ID to the server
+              // Send the ID to the server until success 
               while(!send_success){
                 sendIdToServer(qrCodePayload.c_str());
                 Serial.println("Sending ID to server...");
-                vTaskDelay(1000 / portTICK_PERIOD_MS); // Wait for 1s
+
                 if (send_success){
                   Serial.println("ID sent to server");
 
-                  //do a flash 
+                  //do a flash to confirm that id was sent to server
                   turnOnFlash();
                   delay(400);
                   turnOffFlash();
@@ -130,10 +151,11 @@ void onQrCodeTask(void *pvParameters)
                   turnOnFlash();
                   delay(100);
                   turnOffFlash();
+
                   newQR = true;
                   scanning = false;
                 }
-                if (!send_success){
+                else{
                   Serial.println("Error sending ID to server");
                   Serial.println("Retrying...");
                 }
@@ -161,18 +183,13 @@ void onQrCodeTask(void *pvParameters)
       }
 
     }
-    vTaskDelay(100 / portTICK_PERIOD_MS);
   }
-  vTaskDelete(NULL);
 }
 
-// Process the string
-String processor(const String& var){
-  if(var == "scan"){
-    return String(scan);
-  }
-  return String();
-}
+
+// -------------------------------------------------------//
+// ------------- WIFI CONNECTION CONFIG ----------------- //
+// -------------------------------------------------------//
 
 // Connect to Wi-Fi network
 void connectToWiFi() {
@@ -184,6 +201,11 @@ void connectToWiFi() {
   }
   Serial.println("\nConnected to Wi-Fi");
 }
+
+
+// -------------------------------------------------------//
+// --------- HANDLE SENDING ID TO SERVER ---------------- //
+// -------------------------------------------------------//
 
 // Send ID number to the server via HTTP
 void sendIdToServer(const char* id) {
@@ -202,7 +224,7 @@ void sendIdToServer(const char* id) {
     String response = http.getString();
     Serial.println("Server response: " + response);
     send_success = true;
-    // Process the response and take appropriate action (e.g., turn on the LED)
+    // Process the response and take appropriate action
   } else {
     Serial.println("Error sending request to the server");
     send_success = false;
@@ -211,6 +233,11 @@ void sendIdToServer(const char* id) {
   
   http.end();
 }
+
+
+// -------------------------------------------------------//
+// --------------- MAIN CONFIGURATION ------------------- //
+// -------------------------------------------------------//
 
 void setup() {
   WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
@@ -237,9 +264,16 @@ void setup() {
 
   Serial.println("Begin on Core 1");
 
+  turnOnFlash();
+  delay(100);
+  turnOffFlash();
+
   xTaskCreate(onQrCodeTask, "onQrCode", 4 * 1024, NULL, 4, NULL);
 }
 
+// -------------------------------------------------------//
+// ------------------------ LOOP ------------------------ //
+// -------------------------------------------------------//
 
 void loop()
 {
