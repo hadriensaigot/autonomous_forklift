@@ -18,10 +18,10 @@ app.get('/processQrCode', (req, res) => {
     .on('data', (row) => {
       if (!foundMatch && row.id === id) {
         // Handle the logic based on the row information
-        const action = row.action; // Assuming the action to be taken is in the 'action' column
+        const type = row.type; // Assuming the type to be taken is in the 'type' column
 
         // Send the response back to the ESP32
-        console.log(`Action detected: ${action}`);
+        console.log(`Type detected: ${type}`);
 
         const url = "http://" + ip + "/commands";
 
@@ -43,7 +43,7 @@ app.get('/processQrCode', (req, res) => {
         postData(url, message);
         console.log("Sent POST: " + message + " " + JSON.stringify(message));
 
-        res.status(200).send(`Action detected: ${action}`); // Send the response
+        res.status(200).send(`Type detected: ${type}`); // Send the response
         foundMatch = true; // Set the flag to indicate a match is found
         stream.destroy(); // Exit the parsing loop
       }
