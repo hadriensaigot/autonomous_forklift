@@ -22,8 +22,8 @@ enum Direction {
 };
 
 // Replace with your network credentials
-const char* ssid = "IPhone D";
-const char* password = "voldemorz";
+const char* ssid = "Lolo";
+const char* password = "jesuispauvre";
 const int stepPin = 12;
 const int directionPin = 13;
 
@@ -33,6 +33,8 @@ const int maxSpeed = RAW_MAX_SPEED * MICROSTEPS;
 ESP8266WebServer server;
 AccelStepper verticalStepper = AccelStepper(AccelStepper::DRIVER, stepPin, directionPin);
 ezButton limitSwitch(END_SWITCH_PIN);  // create ezButton object that attaches to pin
+Direction direction = Stop;
+bool released = true;
 
 //Started SoftwareSerial at RX and GPIO02 pin of ESP8266/NodeMCU
 SoftwareSerial s(4,2);
@@ -67,10 +69,19 @@ void loop() {
   limitSwitch.loop(); // MUST call the loop() function first for the limit switch
   if(limitSwitch.isReleased()) { // for some reason isReleased is called when button is pressed and isPressed when it is released...
     Serial.println("Limit switch pressed, stop");
-    setVerticalDirection(Stop);
+    released = false;
   }
+
+  if(limitSwitch.isPressed()) { // for some reason isReleased is called when button is pressed and isPressed when it is released...
+    Serial.println("Limit switch release, stop");
+    released = true;
+  }
+
   server.handleClient();
-  verticalStepper.runSpeed();
+
+  if(direction != Down || (direction == Down && released)) {
+      verticalStepper.runSpeed();
+  }
 }
 
 void handleCommands() {
@@ -133,6 +144,7 @@ void sendDirectionToArduino(Direction dir)
   if(dir != Stop)
     setVerticalDirection(Stop);
   s.write((int)dir);
+  direction = dir;
 }
 
 void setVerticalDirection(Direction dir) 
@@ -143,15 +155,16 @@ void setVerticalDirection(Direction dir)
     case Up:
       Serial.printf("Going up");
       sendDirectionToArduino(Stop);
-      actual_speed = speed;
+      actual_speed = -speed;
       break;
     case Down:
       Serial.printf("Going down");
       sendDirectionToArduino(Stop);
-      actual_speed = -speed;
+      actual_speed = speed;
       break;
     default:
       break;
   }
   verticalStepper.setSpeed(actual_speed);
+  direction = dir;
 }
