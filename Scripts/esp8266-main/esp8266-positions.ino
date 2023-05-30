@@ -6,8 +6,7 @@ unsigned long length = 0;
 
 void move(unsigned long step)
 {
-  unsigned long endTime = millis() + step;
-  while (millis() < endTime) { }
+  delay(step);
   sendToArduino(Stop);
 }
 
