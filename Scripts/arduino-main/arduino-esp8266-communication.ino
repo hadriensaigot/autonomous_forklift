@@ -3,15 +3,6 @@ void handleInstructions()
   int intInstruction = Serial.read();
   if(intInstruction == -1)
     return;
-  
-  int intPosition = (int)Position;
-  // For positions, special handler
-  if(intInstruction >= intPosition) {
-    if(!enabled)
-      enable();
-    goToPosition(intInstruction - intPosition);
-    return;
-  }
 
   Instruction instruction = (Instruction)intInstruction;
   if(instruction != Stop && !enabled)

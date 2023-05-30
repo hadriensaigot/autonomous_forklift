@@ -26,7 +26,6 @@ enum Instruction {
   SwitchPressed   = 9,
   SwitchReleased  = 10,
   Pickup          = 11,
-  Position        = 200,
 };
 
 const int speed = RAW_SPEED * MICROSTEPS;
@@ -44,7 +43,6 @@ AccelStepper wheels[4] = {
 };
 
 bool enabled;
-bool isGoingToPosition = false;
 
 void setup()
 {
@@ -62,7 +60,5 @@ void setup()
 void loop()
 {
   handleInstructions();
-  if(!isGoingToPosition) {
-    move();
-  }
+  move();
 }

@@ -7,19 +7,12 @@ unsigned long length = 0;
 void move(unsigned long step)
 {
   unsigned long endTime = millis() + step;
-  while (millis() < endTime)
-  {
-    for (int i = 0; i < 4; i++)
-    {
-      wheels[i].runSpeed();
-    }
-  }
+  while (millis() < endTime) { }
+  sendToArduino(Stop);
 }
 
 void goToPosition(int position)
-{
-  isGoingToPosition = true;
- 
+{ 
   switch (position)
   {
     case 1:      
@@ -47,7 +40,6 @@ void goToPosition(int position)
       moveToForwardPosition2AndReturn();
       break;
     default:
-      isGoingToPosition = false;
       break;
   }
 }
@@ -71,109 +63,109 @@ void setRow(int row)
 void moveToSidePositionAndReturn(void (*deliver)(), int row)
 {
   setRow(row);
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(length);
   delay(1000);
   deliver();
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(length);
   delay(3000);
 }
 
 void moveToForwardPosition1AndReturn()
 {
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(500);
-  setDirection(TurnLeft);
+  sendToArduino(TurnLeft);
   move(NINETY_DEGREE_STEP_CNTCLK);
   delay(500);
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(500);
-  setDirection(TurnRight);
+  sendToArduino(TurnRight);
   move(NINETY_DEGREE_STEP_CLK);
   delay(500);
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 2.1);
   delay(1500);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 2.1);
   delay(500);
-  setDirection(TurnLeft);
+  sendToArduino(TurnLeft);
   move(NINETY_DEGREE_STEP_CNTCLK);
   delay(500);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(500);
-  setDirection(TurnRight);
+  sendToArduino(TurnRight);
   move(NINETY_DEGREE_STEP_CLK);
   delay(500);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 0.4);
 }
 
 void moveToForwardPosition2AndReturn()
 {
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(500);
-  setDirection(TurnRight);
+  sendToArduino(TurnRight);
   move(NINETY_DEGREE_STEP_CLK);
   delay(500);
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(500);
-  setDirection(TurnLeft);
+  sendToArduino(TurnLeft);
   move(NINETY_DEGREE_STEP_CNTCLK);
   delay(500);
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 2);
   delay(1500);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 2);
   delay(500);
-  setDirection(TurnRight);
+  sendToArduino(TurnRight);
   move(NINETY_DEGREE_STEP_CLK);
   delay(500);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(500);
-  setDirection(TurnLeft);
+  sendToArduino(TurnLeft);
   move(NINETY_DEGREE_STEP_CNTCLK);
   delay(500);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 0.4);
 }
 
 void deliverLeft()
 {
-  setDirection(TurnLeft);
+  sendToArduino(TurnLeft);
   move(NINETY_DEGREE_STEP_CNTCLK);
   delay(1000);
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(1000);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(1000);
-  setDirection(TurnRight);
+  sendToArduino(TurnRight);
   move(NINETY_DEGREE_STEP_CLK);
   delay(1000);
 }
 
 void deliverRight()
 {
-  setDirection(TurnRight);
+  sendToArduino(TurnRight);
   move(NINETY_DEGREE_STEP_CLK);
   delay(1000);
-  setDirection(Forward);
+  sendToArduino(Forward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(1000);
-  setDirection(Backward);
+  sendToArduino(Backward);
   move(ONE_UNIT_LENGTH * 0.4);
   delay(1000);
-  setDirection(TurnLeft);
+  sendToArduino(TurnLeft);
   move(NINETY_DEGREE_STEP_CNTCLK);
   delay(1000);
 }
