@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Autonomous forklift</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="report.css" />
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Autonomous forklift</h1>
+</header>
+<h1 id="introduction">Introduction</h1>
+<p>This project was developed for the CS-356 Making Intelligent Things
+course at EPFL. The team members are Loïc Misenta, Hadrien Saigot
+Forest, Inés Araujo Cañas, Athena Papageorgiou Koufidou, Kalil Sama
+Bouzigues and Dylan Vairoli.</p>
+<h1 id="overview">Overview</h1>
+<p>The autonomous forklift is a project aimed at automating the movement
+of packets within a facility. The forklift is manually loaded with a
+single packet and then it uses a camera to read and process the QR code
+on the packet. The QR code contains information about the packet’s
+intended location in the facility. The forklift then moves in a straight
+line to the designated location and places the packet on the ground.
+Upon completion, the forklift returns to its starting position, ready to
+repeat the process with another packet.</p>
+<figure>
+<img src="res/forklift.png" alt="Forklift" />
+<figcaption aria-hidden="true">Forklift</figcaption>
+</figure>
+<!-- Add hyperlinks to materials -->
+<h1 id="materials">Materials</h1>
+<h2 id="forklift">Forklift</h2>
+<h3 id="wheels">Wheels</h3>
+<ul>
+<li>5 NEMA17-04 stepper motors</li>
+<li>5 stepper drivers</li>
+<li>Battery</li>
+</ul>
+<h3 id="forks">Forks</h3>
+<ul>
+<li>Machifit 15pcs 400mm Optical Axis Guide Bearing Housings Linear Rail
+Shaft Support Screws Set</li>
+<li>Adafruit 16-Channel 12-bit PWM/Servo Driver I2C interface</li>
+</ul>
+<h3 id="navigation">Navigation</h3>
+<ul>
+<li>3 end switches</li>
+</ul>
+<h3 id="microcontrollers">Microcontrollers</h3>
+<ul>
+<li>ESP32-CAM-MB, USB-to-serial interface for ESP32-CAM</li>
+<li>ESP32-CAM Development Board incl. OV2640 camera module</li>
+<li>ESP8266</li>
+<li>Arduino Uno</li>
+</ul>
+<h1 id="tools">Tools</h1>
+<p>For this project, we used a Prusa 3d printer and a laser cutter, both
+available at <a
+href="https://www.epfl.ch/education/educational-initiatives/discovery-learning-program-2/prototyping/page-111858-en-html/">The
+SPOT</a> at EPFL.. The 3d printer was used to print the wheels and
+structures for cable and electronic components management, while the
+laser cutter was used to create the base platform, boxes and forks.
+Other tools needed for this project include a soldering iron, a
+multimeter, a screwdriver and other basic tools. The software you are
+going to need is the Arduino IDE and a text editor of your choice.
+<!-- List of required tools would go here, e.g. laser cutter, 3d printer etc., perhaps also a note about were to obtain them or where to find access to them --></p>
+<h1 id="safety">Safety</h1>
+<!-- Possible hazards associated with the project and safety precautions to take go here -->
+<h1 id="assembly">Assembly</h1>
+<h2 id="hardware">Hardware</h2>
+<h3 id="mecanum-wheels">Mecanum wheels</h3>
+<p>To create the base platform and wheels, we followed the <a
+href="https://howtomechatronics.com/projects/arduino-mecanum-wheels-robot/">Mecanum
+Wheels Robot tutorial</a> from <a
+href="howtomechatronics.com">howtomechatronics.com</a>. <img
+src="res/Mecanum-Wheel-3D-Model-Exploaded-View-768x419.webp"
+alt="Mecanum wheels" /></p>
+<h3 id="forks-1">Forks</h3>
+<h3 id="base-platform">Base platform</h3>
+<figure>
+<img src="res/mecanum_model.png" alt="Base platform" />
+<figcaption aria-hidden="true">Base platform</figcaption>
+</figure>
+<h2 id="electronics">Electronics</h2>
+<h3 id="connecting-stepper-motors-to-microcontrollers">Connecting
+stepper motors to microcontrollers</h3>
+<h4 id="step-1-gather-components">Step 1: Gather Components</h4>
+<p>To connect the five stepper motors to the microcontroller, you will
+need the following components: - Arduino Uno board - Stepper driver
+shield - Stepper motors - Jumper wires - Power supply</p>
+<h4 id="step-2-mount-the-stepper-driver-shield">Step 2: Mount the
+Stepper Driver Shield</h4>
+<p>Carefully attach the stepper driver shield onto the Arduino Uno
+board. Ensure that it is properly aligned and securely connected to the
+header pins.</p>
+<h4 id="step-3-identify-pinout-and-connections">Step 3: Identify Pinout
+and Connections</h4>
+<p>Refer to the documentation or pinout diagrams of the stepper driver
+shield and stepper motors to identify the required connections.</p>
+<h4 id="step-4-connect-power-supply">Step 4: Connect Power Supply</h4>
+<p>The stepper motors require a separate power supply, so we need to
+connect the battery to the appropriate terminals on the Arduino Uno.</p>
+<h4 id="step-5-connect-stepper-motors-to-stepper-driver-shield">Step 5:
+Connect Stepper Motors to Stepper Driver Shield</h4>
+<p>Using jumper wires, connect the stepper motors to the stepper driver
+shield. Identify the motor connection terminals on the shield and
+connect the corresponding wires from each stepper motor.</p>
+<h2 id="software">Software</h2>
+<h3 id="qr-code-recognition">QR code recognition</h3>
+<p>The QR code handling is a big part of the project. The way is work is
+the following. The ESP32- CAM scan the QR Code present on the box, send
+the id number of the box to the computer which has a .csv file with all
+the data that corresponds to the box, then send the placement of the box
+to the ESP8266 that can after move appropriately given the information
+that was in the .csv file. The ESP8266 is also responsible for telling
+the ESP32-CAM to start scanning QR code.</p>
+<figure>
+<img src="res/Capture.png" alt="QR code recognition" />
+<figcaption aria-hidden="true">QR code recognition</figcaption>
+</figure>
+<h4 id="implementation">Implementation</h4>
+<p>There is 3 files : QR_CODE_CSV_2.ino, data.csv, server.js</p>
+<h5 id="qr_code_csv_2.ino">QR_CODE_CSV_2.ino</h5>
+<p>In the Arduino file there is multiple sections.<br />
+The first section is the configuration of the server of the ESP32, the
+connection to the server of the computer, the initialisation of camera
+and the handling of HTTP request coming from the ESP8266. The second one
+is the handling of the QR code scan. In this section the scanning will
+begin only if the ESP8266 want a scan. If so it will search for a QR
+code and if it finds one, it send the id found by an HTTP request to the
+server running on the computer. If there is no error a flash will be
+done to have a visual confirmation that the id was correctly sent. The
+third part is where the server, the client, the camera are all setup
+correctly to handle all situation</p>
+<h5 id="data.csv">data.csv</h5>
+<p>This file contains a table of 3 columns : id, type and description.
+The id is used to know what box it is and where it is going, the type
+and the description are for the display on the webpage to know what is
+inside.</p>
+<h5 id="server.js">server.js</h5>
+<p>This is where the local server on the computer is setup. When it
+received an http request with the id, it will scan each row of the csv
+file to get all the information needed to send to ESP8266.</p>
+<h4 id="problems-encountered">Problems encountered</h4>
+<p>The main problem that I have encountered is the scanning of the QR
+Code. I spent a lot of time finding and understanding the libraries for
+scanning. There were many of them so I have to tried many to find the
+best. In this project we wanted to scan quick, also the main question
+was : “What do I put in my QR Code ?”. At first I tried to put a JSON
+text but the camera detect it very slowly so I tried to find some
+compression algorithms like “shoco” which compress little string but not
+efficient. Finally I found a way to have only a little information on
+the QR, an id, and all the rest on a csv file on the computer. But to do
+this I have to learn JavaScript and how to create a server, with Node in
+my case.<br />
+Another problem was the voltage of the ESP32-CAM. This one randomly give
+an infinite loop of error misunderstanding. At first I was thinking it
+was my code, so I spent few days to recode all. After a deep search I
+found that this ESP32-CAM needs 5V and not 3V when it used a lot of
+resources, like QR Code scanning. But I was using my ESP8266 to send,
+and decode code so it was relies with the 3V of the ESP8266. I wrote
+these line for you to know where I spent my time and to help others
+students in the future to not spending weeks and weeks to debug.</p>
+<h3 id="navigation-1">Navigation</h3>
+<p>There are several navigation options that can be used to guide the
+vehicle to the correct path. Since the forklift will be moving in a
+known facility, we decided to use a form of graph-based navigation,
+i.e. to divide the facility into a grid of possible positions or nodes,
+with edges connecting the nodes representing possible paths that the
+forklift can take. The forklift can use this graph to find the shortest
+path to a destination node based on its current position and the
+instructions associated with each node. This approach is simple and easy
+to implement, as it does not require complex sensors or computer vision
+algorithms and efficient, as the graph can be precomputed and stored,
+making the navigation process faster.</p>
+<h4 id="implementation-1">Implementation</h4>
+<p>To control the stepper motors, we used the
+<code>&lt;AccelStepper.h&gt;</code> library. The library provides
+functions to set the speed and acceleration of the motors, as well as
+functions to move the motors a specified number of steps. We used the
+<code>runSpeed()</code> function to move the motors at a constant speed
+for a specified amount of time. We then programmed the moves necessary
+for the forklift to move from the starting position to any node in the
+graph. For example to move to the position in Row 1 of our grid, on the
+left, we used the following code:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>moveToSidePositionAndReturn<span class="op">(</span>deliverLeft<span class="op">,</span> Row1<span class="op">);</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> moveToSidePositionAndReturn<span class="op">(</span><span class="dt">void</span> <span class="op">(*</span>deliver<span class="op">)(),</span> Row row<span class="op">)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  setRow<span class="op">(</span>row<span class="op">);</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  setDirection<span class="op">(</span>Front<span class="op">);</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  move<span class="op">(</span>length<span class="op">);</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">1000</span><span class="op">);</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  deliver<span class="op">();</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  setDirection<span class="op">(</span>Back<span class="op">);</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  move<span class="op">(</span>length<span class="op">);</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">3000</span><span class="op">);</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h1 id="conclusion">Conclusion</h1>
+</body>
+</html>
