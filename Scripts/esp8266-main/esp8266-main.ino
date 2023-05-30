@@ -10,7 +10,7 @@
 #define MICROSTEPS 16
 
 #define VERTICAL_SWITCH_PIN 14 
-#define HORIZONTAL_SWITCH_PIN 15
+#define HORIZONTAL_SWITCH_PIN 5
 #define DEBOUNCE_TIME 50 // debounce time in milliseconds
 
 #define INSTRUCTIONS_COUNT 13
@@ -103,17 +103,25 @@ void loop() {
 
   // Vertical switch
   verticalSwitch.loop();
-  if(verticalSwitch.isReleased()) // for some reason isReleased is called when button is pressed and isPressed when it is released...
+  if(verticalSwitch.isReleased()) { // for some reason isReleased is called when button is pressed and isPressed when it is released...
     verticalSwitchReleased = false;
-  if(verticalSwitch.isPressed())
-    verticalSwitchReleased = true;
+    Serial.println("VERT SWICTH PRESSED ");
+  }
+  if(verticalSwitch.isPressed()) {
+      Serial.println("VERT SWICTH RELEASED ");
+      verticalSwitchReleased = true;
+  }
 
   // Horizontal switch
   horizontalSwitch.loop();
-  if(horizontalSwitch.isReleased())
+  if(horizontalSwitch.isReleased()) {
+    Serial.println("HORIZ SWICTH PRESSED ");
     sendToArduino(SwitchPressed);
-  if(horizontalSwitch.isPressed())
-    sendToArduino(SwitchReleased);
+  }
+  if(horizontalSwitch.isPressed()) {
+      Serial.println("HORIZ SWICTH RELEASED ");
+      sendToArduino(SwitchReleased);
+  }
 
   // Server
   server.handleClient();

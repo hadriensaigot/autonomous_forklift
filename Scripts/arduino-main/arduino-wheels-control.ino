@@ -36,6 +36,9 @@ void move()
 
 void forward()
 {
+  wheels[0].setSpeed(speed);
+  return;
+
   wheels[FRONT_RIGHT_IDX].setSpeed(-speed);
   wheels[FRONT_LEFT_IDX].setSpeed(-speed);
   wheels[BACK_RIGHT_IDX].setSpeed(-speed);
@@ -44,6 +47,9 @@ void forward()
 
 void backward()
 {
+  wheels[1].setSpeed(speed);
+  return;
+
   wheels[FRONT_RIGHT_IDX].setSpeed(speed);
   wheels[FRONT_LEFT_IDX].setSpeed(speed);
   wheels[BACK_RIGHT_IDX].setSpeed(speed);
@@ -52,6 +58,9 @@ void backward()
 
 void left()
 {
+  wheels[2].setSpeed(speed);
+  return;
+
   wheels[FRONT_RIGHT_IDX].setSpeed(-speed);
   wheels[FRONT_LEFT_IDX].setSpeed(speed);
   wheels[BACK_RIGHT_IDX].setSpeed(speed);
@@ -60,6 +69,9 @@ void left()
 
 void right()
 {
+  wheels[3].setSpeed(speed);
+  return;
+
   wheels[FRONT_RIGHT_IDX].setSpeed(speed);
   wheels[FRONT_LEFT_IDX].setSpeed(-speed);
   wheels[BACK_RIGHT_IDX].setSpeed(-speed);
