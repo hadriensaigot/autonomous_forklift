@@ -16,7 +16,7 @@
 const int speed = RAW_SPEED * MICROSTEPS;
 const double BOX_WIDTH = 2.0;
 const double DRIVEWAY_WIDTH = 7 ;
-const int nbBoxes = 8;
+const int nbBoxes = 6;
 const int stepPins[4] = {2, 3, 4, 12};
 const int directionPins[4] = {5, 6, 7, 13};
 
@@ -83,10 +83,10 @@ void turnCounterClockwise()
 void setup() {
     
 // Your setup code here (if any)
-    unsigned long vertical_step = ONE_UNIT_LENGTH * 0.4;
+    unsigned long horizontal_step = ONE_UNIT_LENGTH * 0.4;
 
 // Calculate the number of rows
-    unsigned long horizontal_step = ONE_UNIT_LENGTH * 2.1; 
+    unsigned long vertical_step = ONE_UNIT_LENGTH; 
    
     unsigned long map[nbBoxes/2][2]; // 2D array 
 
