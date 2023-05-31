@@ -4,6 +4,7 @@
 #include <ArduinoJson.h>
 #include <AccelStepper.h>
 #include <ezButton.h>
+#include <limits.h>
 
 #define RAW_SPEED 50
 #define RAW_MAX_SPEED 100
@@ -15,6 +16,13 @@
 
 #define INSTRUCTIONS_COUNT 13
 
+enum PickupState {
+  NoPickUp        = 0,
+  PickUpDown      = 1,
+  PickUpForward   = 2,
+  PickUpUp        = 3
+};
+
 enum Instruction {
   Stop            = 0,
   Forward         = 1, 
@@ -25,10 +33,8 @@ enum Instruction {
   Left            = 6,
   Up              = 7,
   Down            = 8,
-  SwitchPressed   = 9,
-  SwitchReleased  = 10,
-  Pickup          = 11,
-  Position        = 200,
+  PickUp          = 9,
+  Position        = 200
 };
 
 struct NamedInstruction {
@@ -46,9 +52,7 @@ NamedInstruction instructions[INSTRUCTIONS_COUNT] = {
   { "left", Left },
   { "up", Up },
   { "down", Down }, 
-  { "switchPressed", SwitchPressed },
-  { "switchReleased", SwitchReleased },
-  { "pickup", Pickup },
+  { "pickup", PickUp },
   { "position", Position }
 };
 
@@ -68,6 +72,10 @@ ezButton horizontalSwitch(HORIZONTAL_SWITCH_PIN);
 
 bool isGoingDown = false;
 bool verticalSwitchReleased = true;
+bool horizontalSwitchReleased = true;
+PickupState pickupState = NoPickUp;
+unsigned long pickupForwardTimeout = ULONG_MAX;
+unsigned long pickupUpStop = ULONG_MAX;
 
 //Started SoftwareSerial at RX and GPIO02 pin of ESP8266/NodeMCU
 SoftwareSerial s(4,2);
@@ -103,22 +111,53 @@ void loop() {
 
   // Vertical switch
   verticalSwitch.loop();
-  if(verticalSwitch.isReleased()) // for some reason isReleased is called when button is pressed and isPressed when it is released...
+
+  if(verticalSwitch.isReleased()) { // for some reason isReleased is called when button is pressed and isPressed when it is released...
+    Serial.println("VERT SWITCH PRESSED ");
     verticalSwitchReleased = false;
-  if(verticalSwitch.isPressed())
-    verticalSwitchReleased = true;
+    if(pickupState == PickUpDown) {
+      pickupForward();
+    }
+  }
+  if(verticalSwitch.isPressed()) {
+      Serial.println("VERT SWICTH RELEASED ");
+      verticalSwitchReleased = true;
+  }
 
   // Horizontal switch
   horizontalSwitch.loop();
-  if(horizontalSwitch.isReleased())
-    sendToArduino(SwitchPressed);
-  if(horizontalSwitch.isPressed())
-    sendToArduino(SwitchReleased);
+  if(horizontalSwitch.isReleased()) {
+    Serial.println("HORIZ SWICTH PRESSED ");
+    horizontalSwitchReleased = false;
+    if(pickupState == PickUpForward) {
+      pickupForwardTimeout = ULONG_MAX;
+      pickupUp();
+    }
+  }
+  if(horizontalSwitch.isPressed()) {
+      Serial.println("HORIZ SWICTH RELEASED ");
+      horizontalSwitchReleased = true; 
+  }
 
   // Server
-  server.handleClient();
+  if(pickupState == NoPickUp) {
+    server.handleClient();
+  }
 
   // Vertical stepper
   if(!isGoingDown || (isGoingDown && verticalSwitchReleased))
       verticalStepper.runSpeed();
+
+  // Pickup State
+  if(pickupState == PickUpForward && millis() > pickupForwardTimeout) {
+    pickupForwardTimeout = ULONG_MAX;
+    sendToArduino(Stop);
+    setVerticalDirection(Stop);
+  }
+
+  if(pickupState == PickUpUp && millis() > pickupUpStop) {
+    pickupUpStop = ULONG_MAX;
+    setVerticalDirection(Stop);
+    pickupState = NoPickUp;
+  }
 }

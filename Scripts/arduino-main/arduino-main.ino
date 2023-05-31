@@ -23,10 +23,6 @@ enum Instruction {
   Left            = 6,
   Up              = 7,
   Down            = 8,
-  SwitchPressed   = 9,
-  SwitchReleased  = 10,
-  Pickup          = 11,
-  Position        = 200,
 };
 
 const int speed = RAW_SPEED * MICROSTEPS;

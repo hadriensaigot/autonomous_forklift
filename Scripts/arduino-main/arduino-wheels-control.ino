@@ -19,8 +19,10 @@ void setDirection(Instruction direction)
     case TurnRight:
       turnClockwise();
       break;
-    case Stop: default:
+    case Stop:
       stop();
+      break;
+    default:
       break;
   }
 

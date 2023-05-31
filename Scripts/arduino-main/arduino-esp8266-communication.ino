@@ -39,12 +39,6 @@ void handleInstructions()
     case Left:
       setDirection(Left);
       break;
-    case SwitchPressed:
-      // TODO
-      break;
-    case SwitchReleased:
-      // TODO
-      break;
     default:
       break;
   }
