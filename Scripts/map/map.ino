@@ -144,7 +144,7 @@ void pickUp(int box_nb, int isOnRightSide)
 { 
   Forward();
   move(map[box_nb][1]);
-  isOnRightSide == 1 ? turnCounterClockwise() : turnClockwise();
+  isOnRightSide == 1 ? turnClockwise() : turnCounterClockwise();
   move(NINETY_DEGREE_STEP);
   delay(500);
   Forward();
