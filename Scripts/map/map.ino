@@ -14,8 +14,6 @@
 
 
 const int speed = RAW_SPEED * MICROSTEPS;
-const double BOX_WIDTH = 2.0;
-const double DRIVEWAY_WIDTH = 7 ;
 const int nbBoxes = 6;
 const int stepPins[4] = {2, 3, 4, 12};
 const int directionPins[4] = {5, 6, 7, 13};
@@ -85,7 +83,6 @@ void setup() {
 // Your setup code here (if any)
     unsigned long horizontal_step = ONE_UNIT_LENGTH * 0.4;
 
-// Calculate the number of rows
     unsigned long vertical_step = ONE_UNIT_LENGTH; 
    
     unsigned long map[nbBoxes/2][2]; // 2D array 
@@ -120,6 +117,17 @@ void loop()
   goToPosition(box_nb);
 }
 
+void goToPosition(int box_nb)
+{
+  if(box_nb <= nbBoxes/2){
+     pickUp(box_nb,0);
+  }
+     
+  else {
+      pickUp(box_nb,1);
+  }
+}
+
 void move(unsigned long step)
 {
   unsigned long endTime = millis() + step;
@@ -132,55 +140,25 @@ void move(unsigned long step)
   }
 }
 
-void goToPosition(int box_nb)
-{
-  if(box_nb <= nbBoxes/2){
-     moveLeftTo(box_nb);
-  }
-     
-  else {
-      int new_box_nb = box_nb % (nbBoxes/2);
-      moveRightTo(new_box_nb);
-  }
+void pickUp(int box_nb, int isOnRightSide)
+{ 
+  Forward();
+  move(map[box_nb][1]);
+  isOnRightSide == 1 ? turnCounterClockwise() : turnClockwise();
+  move(NINETY_DEGREE_STEP);
+  delay(500);
+  Forward();
+  move(map[box_nb][0]);
+  delay(500);
+  goBackToStart(box_nb,isOnRightSide);
 }
 
-void moveLeftTo(int box_nb){ 
-    Forward();
-    move(map[box_nb][1]);
-    turnClockwise();
-    move(NINETY_DEGREE_STEP);
-    delay(500);
-    Forward();
-    move(map[box_nb][0]);
-    delay(500);
-    goBackToStart(box_nb);
-}
-
-void moveRightTo(int box_nb){
-    Forward();
-    move(map[box_nb][1]);
-    turnCounterClockwise();
-    move(NINETY_DEGREE_STEP);
-    delay(500);
-    Forward();
-    move(map[box_nb][0]);
-    delay(500);
-    goBackToStart(box_nb);
-}
-
-void goBackToStart(int box_nb){ 
+void goBackToStart(int box_nb,int isOnRightSide)
+{ 
     Backward();
     move(map[box_nb][0]);
-    if(box_nb <= nbBoxes/2){
-        turnClockwise();
-        move(NINETY_DEGREE_STEP);
-        Forward();
-        move(map[box_nb][1]);
-     }
-     else{
-        turnCounterClockwise();
-        move(NINETY_DEGREE_STEP);
-        Forward();
-        move(map[box_nb][1]);
-     }
+    isOnRightSide == 1 ? turnCounterClockwise() : turnClockwise();
+    move(NINETY_DEGREE_STEP);
+    Forward();
+    move(map[box_nb][1]);
 }
