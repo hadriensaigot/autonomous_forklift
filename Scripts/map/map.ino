@@ -124,7 +124,7 @@ void goToPosition(int box_nb)
   }
      
   else {
-      pickUp(box_nb,1);
+      pickUp(box_nb % nbBoxes/2,1);
   }
 }
 
