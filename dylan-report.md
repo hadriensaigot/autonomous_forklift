@@ -103,9 +103,20 @@ Along the way, we encountered small issues for which we had to design some small
 - To hold the central screw shaft
 - To attach the forks to the block bearings
 - To keep the vertical end switch at the right position
-- To avoid that the side shafts get out of the fixations when lifting up. Because our block bearings didn't slide perfectly smoothly along our shafts, we needed some caps to force them to stay inside the fixations.
+- To avoid that the side shafts get out of the fixations when lifting up. Because our block bearings didn't slide perfectly smoothly along our shafts, we needed some caps to force them to stay inside the fixations
+- To hold the ESP32-CAM against the forks as well as the horizontal end switch
   
 You can find the `.stl` files for these pieces at `Modeling/Fixations/`
+
+### **Cable management**
+To keep our circuit clean and avoid short circuits because of floating components, we designed structures to cleanly manage our cables. 
+- One that is used to wrap the cables around
+- One to screw our PCB board to the base
+- One to attach the ESP8266 to the base
+
+However all of these pieces are very specific to our usecase so it may not suit perfectly your components.
+  
+You can find the `.stl` files for these pieces at `Modeling/Cable Management/`
 
 ### **Counterweight box**
 <div style="
