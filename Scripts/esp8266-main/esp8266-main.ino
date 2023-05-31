@@ -11,7 +11,7 @@
 #define MICROSTEPS 16
 
 #define VERTICAL_SWITCH_PIN 14 
-#define HORIZONTAL_SWITCH_PIN 15
+#define HORIZONTAL_SWITCH_PIN 5
 #define DEBOUNCE_TIME 50 // debounce time in milliseconds
 
 #define INSTRUCTIONS_COUNT 13
