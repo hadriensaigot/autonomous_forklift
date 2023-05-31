@@ -21,26 +21,24 @@ const IDs = new Map ([
   ["send", "send-coords"]
 ])
 const cells = new Map ([
-  ["(0, 0)", "p 1"],
-  ["(1, 0)", "p 2"],
-  ["(0, 1)", "p 3"],
-  ["(1, 1)", "p 4"],
-  ["(0, 2)", "p 5"],
-  ["(1, 2)", "p 6"],
-  ["(0, 3)", "p 7"],
-  ["(1, 3)", "p 8"]
+  ["(0, 0)", "1"],
+  ["(1, 0)", "2"],
+  ["(0, 1)", "3"],
+  ["(1, 1)", "4"],
+  ["(0, 2)", "5"],
+  ["(1, 2)", "6"],
+  ["(0, 3)", "7"],
+  ["(1, 3)", "8"]
 ])
 
 /* Set the mode of our interface */
 var selecting = true;
 
-const pointer = document.getElementById("pointer");
-const root = document.querySelector(':root');
+var pointer = document.getElementById("pointer");
+var root = document.querySelector(':root');
 var grid; //Map
-const main = document.getElementById("main");
+var main = document.getElementById("main");
 
-const form = document.getElementById("form");
-const log = document.getElementById("log");
 let mousePos = { x: undefined, y: undefined };
 let pointerPos = { x: undefined, y: undefined };
 let selCell = { x: undefined, y: undefined };
@@ -169,6 +167,10 @@ function mouseOutRight(){
 /* Communication with the server */
 
 function button_clicked(id) {
+    
+    selecting = false;
+    drawPointer();
+
     const ip = document.getElementById("ip-txt").value;
     var message = {};
     
@@ -203,6 +205,9 @@ function postData(url = '', data = {}) {
 
 window.onload = (event) => {
   grid = new Grid();
+  pointer = document.getElementById("pointer");
+  root = document.querySelector(':root');
+  main = document.getElementById("main");
 };
 
 window.addEventListener('mousemove', (event) => {
@@ -232,8 +237,6 @@ window.addEventListener('click', (event) => {
     selecting = false;
     drawPointer();
     Root.set(cssProperties.get('cellHover'), '#ccc');
-    Root.get()
-    /* Send messages to server */
   } else {
     selecting = true;
     drawPointer();
