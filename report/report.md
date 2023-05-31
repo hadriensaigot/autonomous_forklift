@@ -198,20 +198,7 @@ We used the [Arduino Mecanum Wheels Robot](https://howtomechatronics.com/project
 
 > Note that we had to slightly modify the outer part of the wheels because we did not have any M3 bolts that were 45mm long, only 40mm.
 
-# Hardware
-
-### Mecanum wheels
-
-To create the base platform and wheels, we followed the [Mecanum Wheels Robot tutorial](https://howtomechatronics.com/projects/arduino-mecanum-wheels-robot/) from [howtomechatronics.com](howtomechatronics.com). 
-![Mecanum wheels](res/Mecanum-Wheel-3D-Model-Exploaded-View-768x419.webp)
-
-### Forks
-
-
-### Base platform
-![Base platform](res/mecanum_model.png)
-
-## Electronics
+# Electronics
 
 ### Connecting stepper motors to microcontrollers
 
