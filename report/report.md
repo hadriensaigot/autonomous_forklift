@@ -46,7 +46,6 @@ The software you are going to need is the Arduino IDE and a text editor of your 
 
 
 # Models
-## Forklift body
 <div style="
     display: flex;
     justify-content: center;
@@ -59,7 +58,7 @@ The software you are going to need is the Arduino IDE and a text editor of your 
 
 We decided to go with MDF as the primary material for our forklift. It is quite cheap and easily modifiable, while we were prototyping we could quickly drill some new holes and so on.
 
-### **Base**
+## Base
 <div style="
     display: flex;
     justify-content: center;
@@ -74,7 +73,7 @@ We took the base from the [Arduino Mecanum Wheels Robot](https://howtomechatroni
 
 You can find the `.dxf` file for this at `Modeling/Body/base.dxf`
 
-### **Side supports**
+## Side supports
 <div style="
     display: flex;
     justify-content: center;
@@ -89,7 +88,7 @@ We designed some side supports to attach the two side shafts on which the forks 
 
 You can find the `.dxf` file for this at `Modeling/Body/side_supports.dxf`
 
-### **Cap**
+## Cap
 <div style="
     display: flex;
     justify-content: center;
@@ -104,7 +103,7 @@ Also using this comb joints technique, we added a cap that can easily be removed
 
 You can find the `.dxf` file for this at `Modeling/Body/cap.dxf`
 
-### **Forks**
+## Forks
 <div style="
     display: flex;
     justify-content: center;
@@ -119,7 +118,7 @@ Obviously, we also had to create the forks that are used to take the boxes. Our 
 
 You can find the `.dxf` file for this at `Modeling/Body/forks.dxf`. You can also find the `.stl`file for the brackets at `Modeling/Body/bracket.stl`
 
-### **Fixation panels**
+## Fixation panels
 <div style="
     display: flex;
     justify-content: center;
@@ -134,7 +133,7 @@ Finally, we added some MDF fixation panels to attach our components such as the 
 
 You can find the `.dxf` file for this at `Modeling/Body/fixation_panels.dxf`
 
-### **Fixations**
+## Fixations
 <div style="
     display: flex;
     justify-content: center;
@@ -155,7 +154,7 @@ Along the way, we encountered small issues for which we had to design some small
   
 You can find the `.stl` files for these pieces at `Modeling/Fixations/`
 
-### **Cable management**
+## Cable management
 To keep our circuit clean and avoid short circuits because of floating components, we designed structures to cleanly manage our cables. 
 - One that is used to wrap the cables around
 - One to screw our PCB board to the base
@@ -165,7 +164,7 @@ However all of these pieces are very specific to our usecase so it may not suit 
   
 You can find the `.stl` files for these pieces at `Modeling/Cable Management/`
 
-### **Counterweight box**
+## Counterweight box
 <div style="
     display: flex;
     justify-content: center;
@@ -180,7 +179,7 @@ Any forklift needs some counterweight at the back of it to balance with the weig
 
 You can find the `.stl` files for this at `Modeling/Body/counterweight_box.stl`
 
-### Mecanum wheels
+## Mecanum wheels
 <div style="
     display: flex;
     justify-content: center;
@@ -198,7 +197,44 @@ We used the [Arduino Mecanum Wheels Robot](https://howtomechatronics.com/project
 
 > Note that we had to slightly modify the outer part of the wheels because we did not have any M3 bolts that were 45mm long, only 40mm.
 
-# Electronics
+# Hardware
+
+## A4988 stepper driver
+We used A4988 stepper drivers to control our steppers.  
+
+## CNC Shield and Arduino UNO
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/circuits/cnc_arduino/cnc_shield_arduino_uno.png" alt="CNC shield on top of an arduino UNO">
+    <p>CNC shield and drivers on top of an arduino UNO (<a href="https://grabcad.com/library/arduino-uno-cnc-shield-1">source</a>)</p>
+</div>
+
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/circuits/cnc_arduino/cnc_shield_a.png" alt="CNC shield on top of an arduino UNO">
+    <p>CNC shield closeup (<a href="https://forum.arduino.cc/t/arduino-uno-cnc-shield-controlling-4-stepper-motors/913742/3">source</a>)</p>
+</div>
+
+The CNC shield is very simple to use, you just need to plug it on top of the Arduino UNO and install the drivers on top of it.
+
+However be careful to a few points:
+- The `Enable` pin of the drivers should be at the position marked as `EN` on the shield
+- As we use the 4 steppers independently, we need to indicate that the `A` (red) driver is controlled on its own. This is done by connecting a jumper at the green and orange spots in the image above. ([source](https://www.zyltech.com/arduino-cnc-shield-instructions/))
+- For smoother movement, we decided to use 16x microstepping. This is not mandatory but it works best with the mecanum wheels in our opinion. To do so, you need to connect jumper wires on all the `M0`, `M1` and `M2` pins. You can find more information about other microstepping resolutions [here](https://www.zyltech.com/arduino-cnc-shield-instructions/).
+- When plugging in the motors, they might turn in the incorrect direction or you might have plugged steppers in different locations as us. You can test this by uploading the `steppers_test.ino` sketch to the Arduino UNO. It should start turning the steppers clockwise in this order: back left, front left, back right, front right. If they turn counter-clockwise instead, you need to turn their cables by 180 degrees. If they turn in an incorrect order, try to switch the positions where they're plugged in the shield accordingly. 
+- You can find the mapping between the Arduino UNO pins number and the actual controls of the shield in the `arduino_main.ino` sketch.
+
+## ESP8266
+
+Unfortunately the Arduino UNO we used does not have WIFI capabilities. As we needed to transfer instructions from the computer using WIFI to our boards, we used an ESP8266. We can consider it as the brain of our circuit, it receives the instructions from the computer online and dispatch it either to the Arduino UNO to move the wheels or to itself to control the vertical stepper. As we just mentioned, it is also responsible to control the vertical stepper motor because the Arduino UNO had all of its pins busy with the shield.
 
 ### Connecting stepper motors to microcontrollers
 
