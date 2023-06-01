@@ -15,6 +15,7 @@
 
 const int speed = RAW_SPEED * MICROSTEPS;
 const int nbBoxes = 6;
+const int enablePin = 8;
 const int stepPins[4] = {2, 3, 4, 12};
 const int directionPins[4] = {5, 6, 7, 13};
 
@@ -79,8 +80,12 @@ void turnCounterClockwise()
 
 
 void setup() {
-    
-// Your setup code here (if any)
+
+// Listen to instructions from esp
+  Serial.begin(9600);
+
+    pinMode(enablePin, OUTPUT);
+
     unsigned long horizontal_step = ONE_UNIT_LENGTH * 0.4;
 
     unsigned long vertical_step = ONE_UNIT_LENGTH; 
@@ -113,6 +118,8 @@ void loop()
   int box_nb = Serial.read();
   if (box_nb == -1)
     return;
+    
+  digitalWrite(enablePin, LOW); // Connect motors
 
   goToPosition(box_nb);
 }
