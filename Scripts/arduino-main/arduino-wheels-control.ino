@@ -94,8 +94,18 @@ void diagonalFrontLeft()
 
 void stop()
 {
+  brake();
+  delay(500);
   enabled = false;
   digitalWrite(enablePin, HIGH); // Disconnect motors
+}
+
+void brake() 
+{
+  wheels[FRONT_RIGHT_IDX].setSpeed(0);
+  wheels[FRONT_LEFT_IDX].setSpeed(0);
+  wheels[BACK_RIGHT_IDX].setSpeed(0);
+  wheels[BACK_LEFT_IDX].setSpeed(0);
 }
 
 void enable()

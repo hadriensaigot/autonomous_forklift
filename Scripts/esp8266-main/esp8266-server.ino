@@ -20,3 +20,25 @@ void handleCommands() {
   server.sendHeader("Access-Control-Allow-Origin", "*");
   server.send(200, "Hello man");
 }
+
+void startScan() {
+  WiFiClient client;
+    HTTPClient http;
+
+    // Your Domain name with URL path or IP address with path
+    http.begin(client, "http://192.168.42.35/start-scan");
+
+    // If you need Node-RED/server authentication, insert user and password below
+    //http.setAuthorization("REPLACE_WITH_SERVER_USERNAME", "REPLACE_WITH_SERVER_PASSWORD");
+
+    // Specify content-type header
+    http.addHeader("Content-Type", "text/plain");   
+    // Send HTTP POST request
+    int httpResponseCode = http.POST("");
+
+    Serial.print("HTTP Response code: ");
+    Serial.println(httpResponseCode);
+        
+    // Free resources
+    http.end();
+}

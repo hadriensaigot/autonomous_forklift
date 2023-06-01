@@ -12,7 +12,7 @@ void dispatchInstruction(Instruction instruction, String arg) {
       goToPosition(arg.toInt());
       break;
     case PickUp:
-      pickupDown();
+      startPickUp();
       break;
     default: 
       sendToArduino(instruction);

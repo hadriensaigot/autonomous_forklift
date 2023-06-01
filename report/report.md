@@ -200,7 +200,7 @@ We used the [Arduino Mecanum Wheels Robot](https://howtomechatronics.com/project
 # Hardware
 
 ## A4988 stepper driver
-We used A4988 stepper drivers to control our steppers.  
+We used A4988 stepper drivers to control our steppers. However we need to limit the output current they produce to 1.5A. To do so we need to adjust the small screw on top of them. Follow the _A4988 Current Limiting_ section of [Stepper Motors and Arduino – The Ultimate Guide by Dejan](https://howtomechatronics.com/tutorials/arduino/stepper-motors-and-arduino-the-ultimate-guide/).
 
 ## CNC Shield and Arduino UNO
 <div style="
@@ -233,30 +233,64 @@ However be careful to a few points:
 - You can find the mapping between the Arduino UNO pins number and the actual controls of the shield in the `arduino_main.ino` sketch.
 
 ## ESP8266
-
 Unfortunately the Arduino UNO we used does not have WIFI capabilities. As we needed to transfer instructions from the computer using WIFI to our boards, we used an ESP8266. We can consider it as the brain of our circuit, it receives the instructions from the computer online and dispatch it either to the Arduino UNO to move the wheels or to itself to control the vertical stepper. As we just mentioned, it is also responsible to control the vertical stepper motor because the Arduino UNO had all of its pins busy with the shield.
 
-### Connecting stepper motors to microcontrollers
+## ESP32-CAM
+To scan QR codes we needed a camera, the ESP32-cam was perfect for that as it also has WIFI capabilities. When reading a QR code, it sends its payload (which is simply a number) to the computer which then send the correct instruction to the ESP8266 based on the number it received.
 
-#### Step 1: Gather Components
-To connect the five stepper motors to the microcontroller, you will need the following components:
-- Arduino Uno board
-- Stepper driver shield
-- Stepper motors
-- Jumper wires
-- Power supply
+## NEMA 17 stepper motors
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/nema17.png" alt="NEMA 17">
+    <p>NEMA 17 (<a href="https://joy-it.net/en/products/NEMA17-04">source</a>)</p>
+</div>
 
-#### Step 2: Mount the Stepper Driver Shield
-Carefully attach the stepper driver shield onto the Arduino Uno board. Ensure that it is properly aligned and securely connected to the header pins.
+We use 5 NEMA17 stepper motors; 4 for the wheels and one for the forks. They are strong motors capable of lifting up our boxes. You can find more information about how stepper motors work [here](https://howtomechatronics.com/how-it-works/electrical-engineering/stepper-motor/)
 
-#### Step 3: Identify Pinout and Connections
-Refer to the documentation or pinout diagrams of the stepper driver shield and stepper motors to identify the required connections.
+## Conrad Energy Lipo battery 11.1V 5000mAh
+As a power supply for our steppers and the Arduino UNO, we used a 12V Lipo battery.
 
-#### Step 4: Connect Power Supply
-The stepper motors require a separate power supply, so we need to connect the battery to the appropriate terminals on the Arduino Uno.
+## 5V to 10V battery
+You will also need any kind of 5V to 10V power source for the ESP8266 because it can't take the 12V of the Lipo battery.
 
-#### Step 5: Connect Stepper Motors to Stepper Driver Shield
-Using jumper wires, connect the stepper motors to the stepper driver shield. Identify the motor connection terminals on the shield and connect the corresponding wires from each stepper motor. 
+
+## End switches
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/end_switch.png" alt="Microswitch Omron SS 5GL">
+    <p>Microswitch Omron SS 5GL (<a href="https://www.spplotter.com.br/micro-switch-fim-de-curso-omron-ss-5gl">source</a>)</p>
+</div>
+We used two end switches in our project. The first one is used to know when the forks are at the bottom and we should stop, the other one is used to know when a box is entirely placed on the forks.
+
+# Circuits
+
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/circuits/cnc_arduino/cnc_shield_a.png" alt="CNC shield on top of an arduino UNO">
+    <p>CNC shield closeup (<a href="https://forum.arduino.cc/t/arduino-uno-cnc-shield-controlling-4-stepper-motors/913742/3">source</a>)</p>
+</div>
+
+- Connect the stepper cables to the blue area in the above schema
+- Add jumpers between the two green pins and between the two orange pins to control the A slot as well
+- Add jumpers between the `M0`, `M1` and `M2` (red) pins to enable 16x microstepping
+- Connect the `D4` and the `GND` pins of the ESP8266 to the `RX` and `GND` pins (yellow) of the CNC shield
+- Connect the GND pin of the ESP8266 to the GND pin (yellow in the schema)
+- Connect the `5V` and the `GND` pins of the ESP32 to the `5V` and `GND` pins (pink) of the CNC shield. We can't plug it directly to the 9V battery because it needs no more than 5V
+- Connect a 12V power source to the purple area above and to the Arduino UNO
+- Connect a 5V to 10V power source to the `VIN` and `GND` pins of the ESP8266
+- Connect the one of the extremity pin of the two end switches to the `3V` pin of the ESP8266
 
 ## Software
 

@@ -1,6 +1,7 @@
 #include<SoftwareSerial.h>
 #include <ESP8266WiFi.h>
 #include <ESP8266WebServer.h>
+#include <ESP8266HTTPClient.h>
 #include <ArduinoJson.h>
 #include <AccelStepper.h>
 #include <ezButton.h>
@@ -16,11 +17,14 @@
 
 #define INSTRUCTIONS_COUNT 13
 
+#define ESP32_IP "192.168.42.35"
+
 enum PickupState {
   NoPickUp        = 0,
   PickUpDown      = 1,
   PickUpForward   = 2,
-  PickUpUp        = 3
+  PickUpUp        = 3,
+  PickUpBackward   = 4
 };
 
 enum Instruction {
@@ -57,8 +61,8 @@ NamedInstruction instructions[INSTRUCTIONS_COUNT] = {
 };
 
 // Replace with your network credentials
-const char* ssid = "IPhone D";
-const char* password = "voldemorz";
+const char* ssid = "Lolo";
+const char* password = "jesuispauvre";
 const int stepPin = 12;
 const int directionPin = 13;
 
@@ -71,11 +75,17 @@ ezButton verticalSwitch(VERTICAL_SWITCH_PIN);
 ezButton horizontalSwitch(HORIZONTAL_SWITCH_PIN);
 
 bool isGoingDown = false;
+bool isDelivering = false;
 bool verticalSwitchReleased = true;
 bool horizontalSwitchReleased = true;
+
 PickupState pickupState = NoPickUp;
 unsigned long pickupForwardTimeout = ULONG_MAX;
+unsigned long pickupBackwardTimeout = ULONG_MAX;
 unsigned long pickupUpStop = ULONG_MAX;
+
+void (*onDeliverFinished)() = NULL;
+void (*onPickupFinished)() = NULL;
 
 //Started SoftwareSerial at RX and GPIO02 pin of ESP8266/NodeMCU
 SoftwareSerial s(4,2);
@@ -105,6 +115,7 @@ void setup() {
   verticalStepper.setMaxSpeed(maxSpeed);
   verticalSwitch.setDebounceTime(DEBOUNCE_TIME);
   horizontalSwitch.setDebounceTime(DEBOUNCE_TIME);
+  startScan();
 }
 
 void loop() {
@@ -117,6 +128,13 @@ void loop() {
     verticalSwitchReleased = false;
     if(pickupState == PickUpDown) {
       pickupForward();
+    }
+    if(isDelivering) {
+      isDelivering = false;
+      if(onDeliverFinished != NULL) {
+        onDeliverFinished();
+        onDeliverFinished = NULL;
+      }
     }
   }
   if(verticalSwitch.isPressed()) {
@@ -140,7 +158,7 @@ void loop() {
   }
 
   // Server
-  if(pickupState == NoPickUp) {
+  if(pickupState == NoPickUp && !isDelivering) {
     server.handleClient();
   }
 
@@ -149,15 +167,27 @@ void loop() {
       verticalStepper.runSpeed();
 
   // Pickup State
-  if(pickupState == PickUpForward && millis() > pickupForwardTimeout) {
+  if(pickupState == PickUpForward && millis() > pickupForwardTimeout) 
+  {
     pickupForwardTimeout = ULONG_MAX;
+    pickupState = NoPickUp;
     sendToArduino(Stop);
     setVerticalDirection(Stop);
   }
-
-  if(pickupState == PickUpUp && millis() > pickupUpStop) {
+  else if(pickupState == PickUpUp && millis() > pickupUpStop) 
+  {
     pickupUpStop = ULONG_MAX;
     setVerticalDirection(Stop);
+    pickupBackward();
+  } 
+  else if(pickupState == PickUpBackward && millis() > pickupBackwardTimeout) 
+  {
+    setVerticalDirection(Stop);
+    sendToArduino(Stop);
+    if(onPickupFinished != NULL) {
+      onPickupFinished();
+      onPickupFinished = NULL;
+    }
     pickupState = NoPickUp;
   }
 }

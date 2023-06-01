@@ -6,6 +6,7 @@
     <form>
         IP:
         <input id="ip-txt" type="text" name="ip" value="172.20.10.3">
+        <input id="test-txt" type="text" name="test" value="3650">
     </form>
     <button id="forward" onClick="button_clicked(this.id)"> Forward </button>
     <button id="backward" onClick="button_clicked(this.id)"> Backward </button>
@@ -25,7 +26,7 @@
     <button id="position7" onClick="position_clicked(7)"> Pos 7 </button>
     <button id="position8" onClick="position_clicked(8)"> Pos 8 </button>
     <button id="stop" onClick="button_clicked(this.id)"> STOP </button>
-
+    <button id="test" onClick="button_clicked(this.id)"> TEST </button>
 </head>
 <script>
 var refreshIntervalId = null
@@ -33,6 +34,13 @@ var refreshIntervalId = null
 function button_clicked(id) {
     const ip = document.getElementById("ip-txt").value;
     var message = {};
+
+    if(id == "test") {
+        message["test"] = document.getElementById("test-txt").value;
+        const url = "http://" + ip + "/commands"
+        postData(url, message)
+        return;
+    }
     
     message[id] = true
 
