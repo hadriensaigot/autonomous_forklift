@@ -82,6 +82,7 @@ void handleStartScan(AsyncWebServerRequest* request) {
       request->send(200, "text/plain", "Scan already in progress");
       Serial.println("Scan already in progress");
     } 
+
     else {
       // Start the scan
       request->send(200, "text/plain", "Scan started");
@@ -102,16 +103,19 @@ String scan = "No Scan";
 // Task on what to do when a QR code is found
 void onQrCodeTask(void *pvParameters)
 {
-  struct QRCodeData qrCodeData;
+  
   Serial.print("onQRCodeData is called");
+  struct QRCodeData qrCodeData;
   Serial.print("there is a new qr :");
   Serial.print(newQR==1);
   
   while (true)
   { 
-    delay(100);
+    delay(200);
     Serial.print(".");
     if(scanning){
+      //qrCodeData = {false, 0, {0}, 0};
+      //memset(payload, 0, sizeof(payload));
       if (newQR)
       {
         if (reader.receiveQrCode(&qrCodeData, 100))
@@ -122,7 +126,7 @@ void onQrCodeTask(void *pvParameters)
           // Check if QR code is valid 
           if (qrCodeData.valid)
           {
-            newQR = false;
+
 
             // String that is on the qr code
             String qrCodePayload = (const char *)qrCodeData.payload;
@@ -133,6 +137,7 @@ void onQrCodeTask(void *pvParameters)
             // Check if this is a new qr code
             if (qrCodePayload != scan)
             {
+              newQR = false;
               Serial.println("this was a new QR Code");
 
               // Send the ID to the server until success 
@@ -162,6 +167,7 @@ void onQrCodeTask(void *pvParameters)
               }
               scan = qrCodePayload;
               send_success = false;
+              //qrCodeData = {false, 0, {0}, 0};
             }
           }
           else
