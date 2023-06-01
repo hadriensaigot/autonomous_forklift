@@ -16,7 +16,6 @@ void setVerticalDirection(Instruction instruction) {
       break;
     case Stop:
       Serial.println("Stop");
-      sendToArduino(Stop);
       isGoingDown = false;
       break;
     default:

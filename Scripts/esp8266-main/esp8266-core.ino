@@ -1,6 +1,4 @@
 void dispatchInstruction(Instruction instruction, String arg) {
-  int toWrite = (int)instruction;
-
   switch(instruction) {
     case Stop:
       setVerticalDirection(Stop);
@@ -11,9 +9,13 @@ void dispatchInstruction(Instruction instruction, String arg) {
       setVerticalDirection(instruction);
       break;
     case Position:
-      toWrite += arg.toInt();
+      goToPosition(arg.toInt());
+      break;
+    case PickUp:
+      pickupDown();
+      break;
     default: 
-      sendToArduino(toWrite);
-      
+      sendToArduino(instruction);
+      break;      
   }
 }
