@@ -297,7 +297,10 @@ which has a .csv file with all the data that corresponds to the box, then send t
 the box to the ESP8266 that can after move appropriately given the information that was in the 
 .csv file. The ESP8266 is also responsible for telling the ESP32-CAM to start scanning QR code.
 
-![QR code recognition](report/images/Capture.png)
+<figure>
+  <img src="report/images/Capture.png" alt=""/>
+  <figcaption>QR code recognition</figcaption>
+</figure>
 
 ### Implementation
 There is 3 files : [QR_CODE_CSV_2.ino](https://gitlab.epfl.ch/papageor/cs-356-autonomous-forklift/-/blob/main/QR_Code/QR_CODE_CSV_2/QR_CODE_CSV_2.ino), [data.csv](https://gitlab.epfl.ch/papageor/cs-356-autonomous-forklift/-/blob/main/QR_Code/QR_CODE_CSV_2/data.csv), [server.js](https://gitlab.epfl.ch/papageor/cs-356-autonomous-forklift/-/blob/main/QR_Code/QR_CODE_CSV_2/server.js).
