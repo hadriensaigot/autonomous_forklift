@@ -4,7 +4,7 @@ const csv = require('csv-parser');
 const fs = require('fs');
 var XMLHttpRequest = require('xhr2');
 const serverAddress = '192.168.42.122'; // Set the server IP address or hostname here
-var ip = "192.168.42.53";
+var ip = "192.168.42.165";
 
 
 // Endpoint to handle the incoming ID number
@@ -25,20 +25,8 @@ app.get('/processQrCode', (req, res) => {
 
         const url = "http://" + ip + "/commands";
 
-        var message = {};
-        message['forward'] = false
-        message['backward'] = false
-        if (id == 1) {
-          message['forward'] = true
-        }
-        if (id == 2) {
-          message['backward'] = true
-        }
-        message['left'] = false
-        message['right'] = false
-        message['up'] = false
-        message['down'] = false
-        message['stop'] = false
+        var message = {}
+        message["position"] = id
 
         postData(url, message);
         console.log("Sent POST: " + message + " " + JSON.stringify(message));
