@@ -10,9 +10,6 @@ const cssProperties = new Map ([
   ["turnLeft", "--turnLeftColor"]
 ]);
 const pShadow = {active: "#73C2FB", sel: "#e3242b"};
-const classNames = new Map ([
-  ["cell", "map-cell"],
-])
 const IDs = new Map ([
   ["map", "parent"],
   ["mouse", 'mouse-pos'],
@@ -37,7 +34,6 @@ var selecting = true;
 var pointer = document.getElementById("pointer");
 var root = document.querySelector(':root');
 var grid; //Map
-var main = document.getElementById("main");
 
 let mousePos = { x: undefined, y: undefined };
 let pointerPos = { x: undefined, y: undefined };
@@ -131,7 +127,7 @@ class Grid {
 }
 
 function drawPointer(){
-  if(selecting && pointerPos.x != -1 && pointerPos.y != -1){
+  if(selecting & pointerPos.x != -1 && pointerPos.y != -1){
     let left = pointerPos.x + "px";
     let top = pointerPos.y + "px";
     Root.set(cssProperties.get("pX"), left);
@@ -220,23 +216,34 @@ window.addEventListener('mousemove', (event) => {
   /* Update mousePos */
   mousePos = { x: xp, y: yp };
   
-  if(selecting){
-    /* Update the pointer */
-    let p = grid.pointerCoords();
-    pointerPos ={ x: p.x, y: p.y};
-    /* Update the selected cell */
-    p = grid.selCell();
-    selCell ={ x: p.x, y: p.y};
-    drawPointer();
-  }
+  /* Update the pointer */
+  let p = grid.pointerCoords();
+  pointerPos ={ x: p.x, y: p.y};
+  /* Update the selected cell */
+  p = grid.selCell();
+  selCell ={ x: p.x, y: p.y};
+  drawPointer();
   
 });
 
 window.addEventListener('click', (event) => {
-  if(selecting && pointerPos.x % pointerPos.x != -1 && pointerPos.y != -1){
+  if(selecting && pointerPos.x != -1 && pointerPos.y != -1){
     selecting = false;
     drawPointer();
     Root.set(cssProperties.get('cellHover'), '#ccc');
+  } else if(!selecting && pointerPos.x != -1 && pointerPos.y != -1){
+    
+    selecting = false;
+    drawPointer();
+    
+    // Move the pointer
+    let left = pointerPos.x + "px";
+    let top = pointerPos.y + "px";
+    Root.set(cssProperties.get("pX"), left);
+    Root.set(cssProperties.get("pY"), top);
+    
+    Root.set(cssProperties.get('cellHover'), '#ccc');
+ 
   } else {
     selecting = true;
     drawPointer();
