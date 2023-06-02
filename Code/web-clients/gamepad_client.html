@@ -14,6 +14,8 @@
 <p id="controls">
     Press R2 to move forward <br>
     Press L2 to move backward <br>
+    Press R1 to move to the right <br>
+    Press L1 to move to the left <br>
     Press Square to turn counter-clockwise <br>
     Press Circle to turn clockwise <br>
     Press Triangle to move the forks up <br>
@@ -54,6 +56,8 @@
 
     // Define button to instruction map for ease of use
     const BUTTON_TO_INSTRUCTION = new Map([
+        [R1, "right"],
+        [L1, "left"],
         [R2, "forward"],
         [L2, "backward"],
         [SQUARE, "turnLeft"],

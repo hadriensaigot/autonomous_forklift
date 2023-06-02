@@ -314,12 +314,31 @@ We used two end switches in our project. The first one is used to know when the 
 ## Arduino UNO
 The Arduino UNO is only responsible to move the wheels of the forklift. It receives instructions from the ESP8266 about where to go using serial communication. We used the `AccelStepper` library to control our steppers.
 
-You can find Arduino-related code at `Sketches/arduino-main`
+You can find Arduino-related code at `Code/arduino-main`
 
 ## ESP8266
 The ESP8266 is the brain of our forklift. It receives instruction from the computer using WIFI and dispatch them correctly to the Arduino UNO if needed, to itself otherwise. It keeps track of the positions of our grid and the current state of the forklift. It also controls the vertical stepper motor.
 
-You can find ESP8266-related code at `Sketches/esp8266-main`
+You can find ESP8266-related code at `Code/esp8266-main`
+
+## Web clients
+To send instructions to the ESP8266's server, we need a web client running on the computer. 
+
+### Web application client
+
+### Gamepad client
+The second one controls the forklift with a gamepad connected to the computer. Simply open `Code/web-clients/gamepad_client.html`, if a gamepad is detected it will be displayed. Enter the correct IP for your ESP8266 and make sure that it is connected to the same WIFI as your computer. You can change WIFI credentials in `Code/esp8266-main/esp8266-main.ino` 
+
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/gamepad_app.png" alt="Gamepad web controller">
+    <p>Gamepad web controller</p>
+</div>
+
 
 ## QR code recognition
 The QR code handling is a big part of the project. The way is work is the following. The ESP32-
