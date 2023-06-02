@@ -34,7 +34,7 @@ p, ul, ol, label{
   display: grid;
   /*set sizes of columns and rows*/
   grid-template-columns: 1fr 500px;
-  grid-template rows: 1 1fr; 
+  grid-template-rows: 1 1fr; 
   /*set column and row gaps*/
   grid-gap: 15px;
   /*set color of gaps*/
@@ -233,7 +233,7 @@ p, ul, ol, label{
     display: grid;
   /*set sizes of columns and rows*/
     grid-template-columns: repeat(var(--mapNoOfCol), 1fr);
-    grid-template rows: repeat(var(--mapNoOfRows), 1fr); 
+    grid-template-rows: repeat(var(--mapNoOfRows), 1fr); 
   /*set column and row gaps*/
     grid-gap: var(--mapGapWidth);
   /*set color of gaps*/

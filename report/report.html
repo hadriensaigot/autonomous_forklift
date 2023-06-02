@@ -549,6 +549,18 @@ approach would be more robust, as it would allow the forklift to adapt
 to changes in the environment and avoid obstacles. However, it would
 also be more complex to implement, as it would require more sensors and
 computer vision algorithms.</p>
+<p>Another possible implementation was using a map where each position
+are represented as 2D vectors, the x-component is the horizontal
+distance to travel for the forklift to reach the box in that position
+and the y-component is the vertical distance to travel from the starting
+point to where the box stands in that given position. This way we can
+make any large number of boxes and the map will be made accordingly
+using a function with a for-loop. The thing is that, in real life the
+wheels slip a little§ bit on the floor, and even if each box are spaced
+by a certain equal distance, the vertical distance to each box are not
+exactly multiple of the vertical step. In that way, we had to
+recalibrate those steps with some arbtrary coefficient and measure every
+vertical distance to each position.</p>
 <h1 id="conclusion">Conclusion</h1>
 <p>This project was a great opportunity to learn about the different
 aspects of robotics, from the mechanical design and construction of the
