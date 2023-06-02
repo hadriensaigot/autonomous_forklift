@@ -11,7 +11,7 @@ The autonomous forklift is a project aimed at automating the movement of packets
 
 
 <!-- add video -->
-<video src="images/AutonomousForkLiftMIT.mp4" controls="controls" style="max-height: 550px;">
+<video src="report/images/AutonomousForkLiftMIT.mp4" controls="controls" style="max-height: 550px;">
 </video>
 
 # Materials
@@ -55,12 +55,12 @@ It is important to be aware of potential risks associated with the tools and pro
 # Construction
 
 <figure>
-  <img src="images/forklift.png" alt="my alt text"/>
-  <figcaption>Model of the forklift, made with Fusion360.</figcaption>
+  <img src="report/images/forklift.png" alt="my alt text"/>
+  <figcaption>Initial idea of the forlift, made with Blender</figcaption>
 </figure>
 
 <figure>
-  <img src="images/forklift_preview.png" alt="my alt text"/>
+  <img src="report/images/forklift_preview.png" alt="my alt text"/>
   <figcaption>Final forklift design.</figcaption>
 </figure>
 
@@ -70,7 +70,7 @@ We decided to go with MDF as the primary material for our forklift. It is quite 
 ## Base
 
 <figure>
-  <img src="images/base_preview.png" alt="my alt text"/>
+  <img src="report/images/base_preview.png" alt="my alt text"/>
   <figcaption>Base of the forklift body.</figcaption>
 </figure>
 
@@ -81,7 +81,7 @@ You can find the `.dxf` file for this at [`Modeling/Body/base.dxf`](https://gitl
 ## Side supports
 
 <figure>
-  <img src="images/side_supports_preview.png" alt="my alt text"/>
+  <img src="report/images/side_supports_preview.png" alt="my alt text"/>
   <figcaption>Side supports of the forklift.</figcaption>
 </figure>
 
@@ -92,7 +92,7 @@ You can find the `.dxf` file for this at [`Modeling/Body/side_supports.dxf`](htt
 ## Cap
 
 <figure>
-  <img src="images/cap_preview.png" alt="my alt text"/>
+  <img src="report/images/cap_preview.png" alt="my alt text"/>
   <figcaption>Cap of the forklift.</figcaption>
 </figure>
 
@@ -103,7 +103,7 @@ You can find the `.dxf` file for this at [`Modeling/Body/cap.dxf`](https://gitla
 ## Forks
 
 <figure>
-  <img src="images/forks_preview.png" alt="my alt text"/>
+  <img src="report/images/forks_preview.png" alt="my alt text"/>
   <figcaption>Forks of the forklift.</figcaption>
 </figure>
 
@@ -114,7 +114,7 @@ You can find the `.dxf` file for this at [`Modeling/Body/forks.dxf`](https://git
 ## Fixation panels
 
 <figure>
-  <img src="images/fixation_panels_preview.png" alt="my alt text"/>
+  <img src="report/images/fixation_panels_preview.png" alt="my alt text"/>
   <figcaption>Fixation panels of the forklift.</figcaption>
 </figure>
 
@@ -126,7 +126,7 @@ You can find the `.dxf` file for this at [`Modeling/Body/fixation_panels.dxf`](h
 
 
 <figure>
-  <img src="images/fixations_preview.png" alt="my alt text"/>
+  <img src="report/images/fixations_preview.png" alt="my alt text"/>
   <figcaption>Fixations of the forklift.</figcaption>
 </figure>
 
@@ -154,7 +154,7 @@ You can find the `.stl` files for these pieces at [`Modeling/Cable Management/`]
 ## Counterweight box
 
 <figure>
-  <img src="images/counterweight_box_preview.png" alt="my alt text"/>
+  <img src="report/images/counterweight_box_preview.png" alt="my alt text"/>
   <figcaption>Counterweight box of the forklift.</figcaption>
 </figure>
 
@@ -165,7 +165,7 @@ You can find the `.stl` files for this at [`Modeling/Body/counterweight_box.stl`
 ## Mecanum wheels
 
 <figure>
-  <img src="images/mecanum_wheels_diagram.png" alt="my alt text"/>
+  <img src="report/images/mecanum_wheels_diagram.png" alt="my alt text"/>
   <figcaption>Mecanum wheels  combinations diagram (<a href="https://www.researchgate.net/figure/Fig-5-Top-view-of-turning-principle-of-Mecanum-wheel_fig2_307868549">source</a>).</figcaption>
 </figure>
 
@@ -184,12 +184,12 @@ We used A4988 stepper drivers to control our steppers. However we need to limit 
 ## CNC Shield and Arduino UNO
 
 <figure>
-  <img src="images/circuits/cnc_arduino/cnc_shield_arduino_uno.png" alt="my alt text"/>
+  <img src="report/images/circuits/cnc_arduino/cnc_shield_arduino_uno.png" alt="my alt text"/>
   <figcaption>CNC shield and drivers on top of an arduino UNO (<a href="https://grabcad.com/library/arduino-uno-cnc-shield-1">source</a>).</figcaption>
 </figure>
 
 <figure>
-  <img src="images/circuits/cnc_arduino/cnc_shield_a.png" alt="my alt text"/>
+  <img src="report/images/circuits/cnc_arduino/cnc_shield_a.png" alt="my alt text"/>
   <figcaption>CNC shield closeup (<a href="https://forum.arduino.cc/t/arduino-uno-cnc-shield-controlling-4-stepper-motors/913742/3">source</a>).</figcaption>
 </figure>
 
@@ -222,7 +222,7 @@ You will also need any kind of 5V to 10V power source for the ESP8266 because it
 ## End switches
 
 <figure>
-  <img src="images/end_switch.png" alt="my alt text"/>
+  <img src="report/images/end_switch.png" alt="my alt text"/>
   <figcaption>Microswitch Omron SS 5GL (<a href="https://www.spplotter.com.br/micro-switch-fim-de-curso-omron-ss-5gl">source</a>).</figcaption>
 </figure>
 
@@ -254,7 +254,7 @@ We used two end switches in our project. The first one is used to know when the 
 # Software
 
 <figure>
-  <img src="images/software_diagram.png" alt="my alt text"/>
+  <img src="report/images/software_diagram.png" alt="my alt text"/>
   <figcaption>Software diagram.</figcaption>
 </figure>
 
@@ -275,7 +275,7 @@ To send instructions to the ESP8266's server, we need a web client running on th
 The first one can send intructions by clicking on buttons in a custom UI. You can tell the forklift to go in a particular direction or to pickup a box and to put it at a specific position. It can be found at [Code/webapp](https://gitlab.epfl.ch/papageor/cs-356-autonomous-forklift/-/tree/main/Code/web-clients/webapp).
 
 <figure>
-  <img src="images/webapp.png" alt="my alt text"/>
+  <img src="report/images/webapp.png" alt="my alt text"/>
   <figcaption>Web interface to control the forklift.</figcaption>
 </figure>
 
@@ -284,7 +284,7 @@ The second one controls the forklift with a gamepad connected to the computer. S
 
 
 <figure>
-  <img src="images/gamepad_app.png" alt="my alt text"/>
+  <img src="report/images/gamepad_app.png" alt="my alt text"/>
   <figcaption>Gamepad web controller</figcaption>
 </figure>
 
@@ -297,7 +297,7 @@ which has a .csv file with all the data that corresponds to the box, then send t
 the box to the ESP8266 that can after move appropriately given the information that was in the 
 .csv file. The ESP8266 is also responsible for telling the ESP32-CAM to start scanning QR code.
 
-![QR code recognition](images/Capture.png)
+![QR code recognition](report/images/Capture.png)
 
 ### Implementation
 There is 3 files : [QR_CODE_CSV_2.ino](https://gitlab.epfl.ch/papageor/cs-356-autonomous-forklift/-/blob/main/QR_Code/QR_CODE_CSV_2/QR_CODE_CSV_2.ino), [data.csv](https://gitlab.epfl.ch/papageor/cs-356-autonomous-forklift/-/blob/main/QR_Code/QR_CODE_CSV_2/data.csv), [server.js](https://gitlab.epfl.ch/papageor/cs-356-autonomous-forklift/-/blob/main/QR_Code/QR_CODE_CSV_2/server.js).
