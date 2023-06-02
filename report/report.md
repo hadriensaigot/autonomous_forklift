@@ -249,16 +249,6 @@ Unfortunately the Arduino UNO we used does not have WIFI capabilities. As we nee
 To scan QR codes we needed a camera, the ESP32-cam was perfect for that as it also has WIFI capabilities. When reading a QR code, it sends its payload (which is simply a number) to the computer which then send the correct instruction to the ESP8266 based on the number it received.
 
 ## NEMA 17 stepper motors
-<div style="
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-">
-    <img src="images/nema17.png" alt="NEMA 17">
-    <p>NEMA 17 (<a href="https://joy-it.net/en/products/NEMA17-04">source</a>)</p>
-</div>
-
 We use 5 NEMA17 stepper motors; 4 for the wheels and one for the forks. They are strong motors capable of lifting up our boxes. You can find more information about how stepper motors work [here](https://howtomechatronics.com/how-it-works/electrical-engineering/stepper-motor/)
 
 ## Conrad Energy Lipo battery 11.1V 5000mAh
@@ -311,6 +301,16 @@ We used two end switches in our project. The first one is used to know when the 
 
 # Software
 
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/software_diagram.png" alt=">Software diagram">
+    <p>Software diagram</p>
+</div>
+
 ## Arduino UNO
 The Arduino UNO is only responsible to move the wheels of the forklift. It receives instructions from the ESP8266 about where to go using serial communication. We used the `AccelStepper` library to control our steppers.
 
@@ -325,6 +325,17 @@ You can find ESP8266-related code at `Code/esp8266-main`
 To send instructions to the ESP8266's server, we need a web client running on the computer. 
 
 ### Web application client
+The first one can send intructions by clicking on buttons in a custom UI. You can tell the forklift to go in a particular direction or to pickup a box and to put it at a specific position.
+
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/webapp.png" alt=">Web interface to control the forklift">
+    <p>Web interface to control the forklift</p>
+</div>
 
 ### Gamepad client
 The second one controls the forklift with a gamepad connected to the computer. Simply open `Code/web-clients/gamepad_client.html`, if a gamepad is detected it will be displayed. Enter the correct IP for your ESP8266 and make sure that it is connected to the same WIFI as your computer. You can change WIFI credentials in `Code/esp8266-main/esp8266-main.ino` 
@@ -347,7 +358,7 @@ which has a .csv file with all the data that corresponds to the box, then send t
 the box to the ESP8266 that can after move appropriately given the information that was in the 
 .csv file. The ESP8266 is also responsible for telling the ESP32-CAM to start scanning QR code.
 
-![QR code recognition](res/Capture.png)
+![QR code recognition](images/Capture.png)
 
 ### Implementation
 There is 3 files : QR_CODE_CSV_2.ino, data.csv, server.js
