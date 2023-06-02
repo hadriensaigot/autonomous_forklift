@@ -6,9 +6,19 @@ title: Autonomous forklift
 This project was developed for the CS-356 Making Intelligent Things course at EPFL. The team members are Loïc Misenta, Hadrien Saigot Forest, Inés Araujo Cañas, Athena Papageorgiou Koufidou, Kalil Sama Bouzigues and Dylan Vairoli.
 
 # Overview
-The autonomous forklift is a project aimed at automating the movement of packets within a facility. The forklift is manually loaded with a single packet and then it uses a camera to read and process the QR code on the packet. The QR code contains information about the packet's intended location in the facility. The forklift then moves in a straight line to the designated location and places the packet on the ground. Upon completion, the forklift returns to its starting position, ready to repeat the process with another packet.
+The autonomous forklift is a project aimed at automating the movement of packets within a facility. When placing a packet in front of the forklift, it uses a camera to read and process a QR code on the packet. The QR code contains information about the packet's intended location in the facility. The forklift then picks it up and moves in a to the designated location and places the packet on the ground. Upon completion, the forklift returns to its starting position, ready to repeat the process with another packet.
 
-![Forklift](res/forklift.png)
+Manual controls are also available with a gamepad or a web application.
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+">
+    <img src="images/webapp.png" alt=">Web interface to control the forklift">
+    <p>Web interface to control the forklift</p>
+</div>
+
 
 <!-- Add hyperlinks to materials -->
 # Materials 
@@ -282,19 +292,36 @@ We used two end switches in our project. The first one is used to know when the 
     <p>CNC shield closeup (<a href="https://forum.arduino.cc/t/arduino-uno-cnc-shield-controlling-4-stepper-motors/913742/3">source</a>)</p>
 </div>
 
+## CNC shield
 - Connect the stepper cables to the blue area in the above schema
 - Add jumpers between the two green pins and between the two orange pins to control the A slot as well
 - Add jumpers between the `M0`, `M1` and `M2` (red) pins to enable 16x microstepping
-- Connect the `D4` and the `GND` pins of the ESP8266 to the `RX` and `GND` pins (yellow) of the CNC shield
-- Connect the GND pin of the ESP8266 to the GND pin (yellow in the schema)
-- Connect the `5V` and the `GND` pins of the ESP32 to the `5V` and `GND` pins (pink) of the CNC shield. We can't plug it directly to the 9V battery because it needs no more than 5V
 - Connect a 12V power source to the purple area above and to the Arduino UNO
+## ESP8266
 - Connect a 5V to 10V power source to the `VIN` and `GND` pins of the ESP8266
-- Connect the one of the extremity pin of the two end switches to the `3V` pin of the ESP8266
+## ESP32
+- Connect the `5V` and the `GND` pins of the ESP32 to the `5V` and `GND` pins (pink) of the CNC shield. 
+## ESP8266 – Arduino UNO serial communication
+- Connect the `D4` and the `GND` pins of the ESP8266 to the `RX` and `GND` pins (yellow) of the CNC shield
+## End switches
+- Connect one of the extremity pins of the two end switches to the `3V` pin of the ESP8266
+- Connect the middle pin of the vertical end switch to the `D5` pin of the ESP8266
+- Connect the middle pin of the horizontal end switch to the `D1` pin of the ESP8266
+- Connect the `GND` pin of the ESP8266 to the middle pins of the end switches through a 10k$\Omega$ resistor
 
-## Software
+# Software
 
-### QR code recognition
+## Arduino UNO
+The Arduino UNO is only responsible to move the wheels of the forklift. It receives instructions from the ESP8266 about where to go using serial communication. We used the `AccelStepper` library to control our steppers.
+
+You can find Arduino-related code at `Sketches/arduino-main`
+
+## ESP8266
+The ESP8266 is the brain of our forklift. It receives instruction from the computer using WIFI and dispatch them correctly to the Arduino UNO if needed, to itself otherwise. It keeps track of the positions of our grid and the current state of the forklift. It also controls the vertical stepper motor.
+
+You can find ESP8266-related code at `Sketches/esp8266-main`
+
+## QR code recognition
 The QR code handling is a big part of the project. The way is work is the following. The ESP32-
 CAM scan the QR Code present on the box, send the id number of the box to the computer 
 which has a .csv file with all the data that corresponds to the box, then send the placement of 
@@ -303,10 +330,10 @@ the box to the ESP8266 that can after move appropriately given the information t
 
 ![QR code recognition](res/Capture.png)
 
-#### Implementation
+### Implementation
 There is 3 files : QR_CODE_CSV_2.ino, data.csv, server.js
 
-##### QR_CODE_CSV_2.ino
+#### QR_CODE_CSV_2.ino
 In the Arduino file there is multiple sections.  
 The first section is the configuration of the server of the ESP32, the connection to the server 
 of the computer, the initialisation of camera and the handling of HTTP request coming from the 
@@ -318,16 +345,16 @@ will be done to have a visual confirmation that the id was correctly sent.
 The third part is where the server, the client, the camera are all setup correctly to handle all 
 situation
 
-##### data.csv
+#### data.csv
 This file contains a table of 3 columns : id, type and description. The id is used to know what 
 box it is and where it is going, the type and the description are for the display on the webpage 
 to know what is inside. 
 
-##### server.js
+#### server.js
 This is where the local server on the computer is setup. When it received an http request with 
 the id, it will scan each row of the csv file to get all the information needed to send to ESP8266.
 
-#### Problems encountered
+### Problems encountered
 The main problem that I have encountered is the scanning of the QR Code. I spent a lot of time 
 finding and understanding the libraries for scanning. There were many of them so I have to tried 
 many to find the best. In this project we wanted to scan quick, also the main question was : 
@@ -344,26 +371,8 @@ it was relies with the 3V of the ESP8266.
 I wrote these line for you to know where I spent my time and to help others students in the 
 future to not spending weeks and weeks to debug.
 
-### Navigation
+## Navigation
 There are several navigation options that can be used to guide the vehicle to the correct path. Since the forklift will be moving in a known facility, we decided to use a form of graph-based navigation, i.e. to divide the facility into a grid of possible positions or nodes, with edges connecting the nodes representing possible paths that the forklift can take. The forklift can use this graph to find the shortest path to a destination node based on its current position and the instructions associated with each node. This approach is simple and easy to implement, as it does not require complex sensors or computer vision algorithms and efficient, as the graph can be precomputed and stored, making the navigation process faster. 
-
-#### Implementation
-To control the stepper motors, we used the `<AccelStepper.h>` library. The library provides functions to set the speed and acceleration of the motors, as well as functions to move the motors a specified number of steps. We used the `runSpeed()` function to move the motors at a constant speed for a specified amount of time. We then programmed the moves necessary for the forklift to move from the starting position to any node in the graph. For example to move to the position in Row 1 of our grid, on the left, we used the following code:
-
-```c++
-moveToSidePositionAndReturn(deliverLeft, Row1);
-void moveToSidePositionAndReturn(void (*deliver)(), Row row)
-{
-  setRow(row);
-  setDirection(Front);
-  move(length);
-  delay(1000);
-  deliver();
-  setDirection(Back);
-  move(length);
-  delay(3000);
-}
-```
 
 
 # Conclusion
